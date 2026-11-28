@@ -4720,6 +4720,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View data is not available for this period.'**
   String get biViewsUnavailable;
+
+  /// Plans screen title, hub row, shortcut tooltip and console card label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans'**
+  String get plansTitle;
+
+  /// No description provided for @plansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans are available right now.'**
+  String get plansEmpty;
+
+  /// Storage size of a plan. gb is already formatted text.
+  ///
+  /// In en, this message translates to:
+  /// **'{gb} GB'**
+  String plansStorage(String gb);
+
+  /// No description provided for @plansCurrentPlanBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get plansCurrentPlanBadge;
+
+  /// No description provided for @plansSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plansSubscribe;
+
+  /// No description provided for @plansRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get plansRenew;
+
+  /// Free plan banner: days left. days picks the plural form.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{{days} day left in your free trial} other{{days} days left in your free trial}}'**
+  String plansTrialDaysLeft(int days);
+
+  /// No description provided for @plansCustomStorageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your storage'**
+  String get plansCustomStorageLabel;
+
+  /// No description provided for @plansGbFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage (GB)'**
+  String get plansGbFieldLabel;
+
+  /// Infinity plan: validation of the typed GB.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max}.'**
+  String plansGbRange(int min, int max);
+
+  /// No description provided for @plansQuoteLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating price'**
+  String get plansQuoteLoading;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

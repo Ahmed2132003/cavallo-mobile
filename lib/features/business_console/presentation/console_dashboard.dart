@@ -83,6 +83,13 @@ class ConsoleDashboardCards extends ConsumerWidget {
         value: followers,
         routeName: RouteNames.businessAnalytics,
       ),
+      _DashboardCard(
+        key: const Key('console-dash-plans'),
+        icon: Icons.workspace_premium_outlined,
+        label: l10n.plansTitle,
+        routeName: RouteNames.subscriptionPlans,
+        push: true,
+      ),
     ];
 
     return SizedBox(
@@ -103,15 +110,21 @@ class _DashboardCard extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
-    required this.value,
     required this.routeName,
+    this.value,
+    this.push = false,
     this.caption,
   });
 
   final IconData icon;
   final String label;
-  final AsyncValue<int> value;
+
+  /// Null = a static link card with no count (Part FL-02 plans card).
+  final AsyncValue<int>? value;
   final String routeName;
+
+  /// Part FL-02: push (opens above the console shell) instead of go.
+  final bool push;
   final String? caption;
 
   @override
@@ -127,6 +140,7 @@ class _DashboardCard extends StatelessWidget {
       fontWeight: FontWeight.w700,
     );
     final Widget valueWidget = switch (value) {
+      null => const SizedBox.shrink(),
       AsyncData(value: final int count) => Text(
         formatters.compactCount(count),
         style: valueStyle,
@@ -145,7 +159,14 @@ class _DashboardCard extends StatelessWidget {
           side: BorderSide(color: colors.outline),
         ),
         child: InkWell(
-          onTap: () => GoRouter.maybeOf(context)?.goNamed(routeName),
+          onTap: () {
+            final GoRouter? router = GoRouter.maybeOf(context);
+            if (push) {
+              router?.pushNamed(routeName);
+            } else {
+              router?.goNamed(routeName);
+            }
+          },
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(

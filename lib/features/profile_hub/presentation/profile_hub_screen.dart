@@ -202,6 +202,13 @@ class ProfileHubScreen extends ConsumerWidget {
           l10n.hubEditBusinessProfile,
           () => context.pushNamed(RouteNames.businessProfileEdit),
         ),
+      if (ids.contains(RouteNames.subscriptionPlans))
+        navRow(
+          RouteNames.subscriptionPlans,
+          Icons.workspace_premium_outlined,
+          l10n.plansTitle,
+          () => context.pushNamed(RouteNames.subscriptionPlans),
+        ),
       if (ids.contains(RouteNames.productList))
         navRow(
           RouteNames.productList,

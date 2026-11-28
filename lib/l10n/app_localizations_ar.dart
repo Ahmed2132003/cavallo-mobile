@@ -2670,4 +2670,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get biViewsUnavailable => 'بيانات المشاهدات غير متاحة لهذه الفترة.';
+
+  @override
+  String get plansTitle => 'باقات الاشتراك';
+
+  @override
+  String get plansEmpty => 'لا توجد باقات متاحة حاليًا.';
+
+  @override
+  String plansStorage(String gb) {
+    return '$gb جيجابايت';
+  }
+
+  @override
+  String get plansCurrentPlanBadge => 'باقتك الحالية';
+
+  @override
+  String get plansSubscribe => 'اشترك';
+
+  @override
+  String get plansRenew => 'تجديد';
+
+  @override
+  String plansTrialDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'باقي $days يوم على انتهاء التجربة المجانية',
+      many: 'باقي $days يومًا على انتهاء التجربة المجانية',
+      few: 'باقي $days أيام على انتهاء التجربة المجانية',
+      two: 'باقٍ يومان على انتهاء التجربة المجانية',
+      one: 'باقٍ يوم واحد على انتهاء التجربة المجانية',
+      zero: 'باقي $days يوم على انتهاء التجربة المجانية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plansCustomStorageLabel => 'اختر مساحة التخزين';
+
+  @override
+  String get plansGbFieldLabel => 'المساحة (جيجابايت)';
+
+  @override
+  String plansGbRange(int min, int max) {
+    return 'أدخل عددًا صحيحًا من $min إلى $max.';
+  }
+
+  @override
+  String get plansQuoteLoading => 'جارٍ حساب السعر';
 }

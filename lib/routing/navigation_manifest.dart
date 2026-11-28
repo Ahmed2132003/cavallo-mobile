@@ -520,6 +520,21 @@ const List<NavDestination> kNavigationManifest = [
     },
   ),
 
+  NavDestination(
+    id: RouteNames.subscriptionPlans,
+    routeName: RouteNames.subscriptionPlans,
+    allowedFor: _businessOnly,
+    entries: {
+      NavAudience.business: [
+        NavEntry(NavEntryKind.profileHubRow, 'Hub, Business tools group'),
+        NavEntry(
+          NavEntryKind.inContextLink,
+          'Tab 5 header shortcut and Business Console dashboard card',
+        ),
+      ],
+    },
+  ),
+
   // --- Staff only ---------------------------------------------------------
   NavDestination(
     id: RouteNames.moderationReview,

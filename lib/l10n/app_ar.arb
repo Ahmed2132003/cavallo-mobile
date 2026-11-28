@@ -782,5 +782,16 @@
   "biTotalSales": "إجمالي المبيعات",
   "biUnits": "الوحدات",
   "biViewsIncomplete": "المشاهدات غير مكتملة في هذه الفترة. المعدلات المعتمدة على المشاهدات والمقارنة بالفترة السابقة لا تظهر.",
-  "biViewsUnavailable": "بيانات المشاهدات غير متاحة لهذه الفترة."
+  "biViewsUnavailable": "بيانات المشاهدات غير متاحة لهذه الفترة.",
+  "plansTitle": "باقات الاشتراك",
+  "plansEmpty": "لا توجد باقات متاحة حاليًا.",
+  "plansStorage": "{gb} جيجابايت",
+  "plansCurrentPlanBadge": "باقتك الحالية",
+  "plansSubscribe": "اشترك",
+  "plansRenew": "تجديد",
+  "plansTrialDaysLeft": "{days, plural, zero{باقي {days} يوم على انتهاء التجربة المجانية} one{باقٍ يوم واحد على انتهاء التجربة المجانية} two{باقٍ يومان على انتهاء التجربة المجانية} few{باقي {days} أيام على انتهاء التجربة المجانية} many{باقي {days} يومًا على انتهاء التجربة المجانية} other{باقي {days} يوم على انتهاء التجربة المجانية}}",
+  "plansCustomStorageLabel": "اختر مساحة التخزين",
+  "plansGbFieldLabel": "المساحة (جيجابايت)",
+  "plansGbRange": "أدخل عددًا صحيحًا من {min} إلى {max}.",
+  "plansQuoteLoading": "جارٍ حساب السعر"
 }

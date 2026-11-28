@@ -2739,5 +2739,29 @@
   "biTotalSales": "Total sales",
   "biUnits": "Units",
   "biViewsIncomplete": "Views are not complete for this period. Rates that depend on views and the previous-period comparison are not shown.",
-  "biViewsUnavailable": "View data is not available for this period."
+  "biViewsUnavailable": "View data is not available for this period.",
+  "plansTitle": "Subscription plans",
+  "@plansTitle": { "description": "Plans screen title, hub row, shortcut tooltip and console card label." },
+  "plansEmpty": "No plans are available right now.",
+  "plansStorage": "{gb} GB",
+  "@plansStorage": {
+    "description": "Storage size of a plan. gb is already formatted text.",
+    "placeholders": { "gb": { "type": "String" } }
+  },
+  "plansCurrentPlanBadge": "Current plan",
+  "plansSubscribe": "Subscribe",
+  "plansRenew": "Renew",
+  "plansTrialDaysLeft": "{days, plural, one{{days} day left in your free trial} other{{days} days left in your free trial}}",
+  "@plansTrialDaysLeft": {
+    "description": "Free plan banner: days left. days picks the plural form.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "plansCustomStorageLabel": "Choose your storage",
+  "plansGbFieldLabel": "Storage (GB)",
+  "plansGbRange": "Enter a whole number from {min} to {max}.",
+  "@plansGbRange": {
+    "description": "Infinity plan: validation of the typed GB.",
+    "placeholders": { "min": { "type": "int" }, "max": { "type": "int" } }
+  },
+  "plansQuoteLoading": "Calculating price"
 }

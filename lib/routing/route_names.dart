@@ -202,6 +202,9 @@ class RouteNames {
   /// Part BI-03 — one order. Uses [idParam].
   static const String orderDetail = 'orderDetail';
 
+  /// Part FL-02 — the subscription plans screen (Business only).
+  static const String subscriptionPlans = 'subscriptionPlans';
+
   /// Part BI-04 — one product's analytics (nested under [businessAnalytics]).
   /// Uses [idParam].
   static const String businessAnalyticsProduct = 'businessAnalyticsProduct';
@@ -336,6 +339,11 @@ class RouteNames {
 
   /// Part BI-03 — see [orderDetail].
   static const String orderDetailPath = '/business-console/orders/:id';
+
+  /// Part FL-02 — see [subscriptionPlans]. Under `/business-console`, so the
+  /// Business-only gate covers it; top-level, so it opens above the shell.
+  static const String subscriptionPlansPath =
+      '/business-console/subscription/plans';
 
   /// Part BI-04 — see [businessAnalyticsProduct]. The router registers it as
   /// the child path `product/:id` of [businessAnalyticsPath], so the full

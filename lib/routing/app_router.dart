@@ -46,6 +46,7 @@ import '../features/search/presentation/search_screen.dart';
 import '../features/stories/presentation/story_creation_screen.dart';
 import '../features/stories/presentation/story_list_screen.dart';
 import '../features/stories/presentation/story_viewer_screen.dart';
+import '../features/subscriptions/presentation/plans_screen.dart';
 import '../features/chat/domain/conversation.dart';
 import 'route_error_screen.dart';
 import 'route_names.dart';
@@ -761,7 +762,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     redirect:
                         (context, state) =>
                             int.tryParse(
-                                      state.pathParameters[RouteNames.idParam] ??
+                                      state.pathParameters[RouteNames
+                                              .idParam] ??
                                           '',
                                     ) ==
                                     null
@@ -839,6 +841,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = state.pathParameters[RouteNames.idParam]!;
           return OrderDetailsScreen(orderId: id);
         },
+      ),
+      GoRoute(
+        // Part FL-02. Top-level under `/business-console`: Business-only gate
+        // applies. `onSubscribe` is wired by FL-03 (checkout); until then the
+        // subscribe buttons are disabled.
+        path: RouteNames.subscriptionPlansPath,
+        name: RouteNames.subscriptionPlans,
+        builder: (context, state) => const PlansScreen(),
       ),
       GoRoute(
         // Part P-044. Create-only — no `extra:` to read, unlike

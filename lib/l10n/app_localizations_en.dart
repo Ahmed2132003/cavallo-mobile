@@ -2610,4 +2610,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get biViewsUnavailable => 'View data is not available for this period.';
+
+  @override
+  String get plansTitle => 'Subscription plans';
+
+  @override
+  String get plansEmpty => 'No plans are available right now.';
+
+  @override
+  String plansStorage(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get plansCurrentPlanBadge => 'Current plan';
+
+  @override
+  String get plansSubscribe => 'Subscribe';
+
+  @override
+  String get plansRenew => 'Renew';
+
+  @override
+  String plansTrialDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left in your free trial',
+      one: '$days day left in your free trial',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plansCustomStorageLabel => 'Choose your storage';
+
+  @override
+  String get plansGbFieldLabel => 'Storage (GB)';
+
+  @override
+  String plansGbRange(int min, int max) {
+    return 'Enter a whole number from $min to $max.';
+  }
+
+  @override
+  String get plansQuoteLoading => 'Calculating price';
 }
