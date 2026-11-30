@@ -4915,6 +4915,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage content'**
   String get storageQuotaManageContent;
+
+  /// No description provided for @subCheckoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get subCheckoutTitle;
+
+  /// No description provided for @subCheckoutStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the payment page'**
+  String get subCheckoutStarting;
+
+  /// No description provided for @subCheckoutChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your payment'**
+  String get subCheckoutChecking;
+
+  /// No description provided for @subCheckoutStartFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the payment'**
+  String get subCheckoutStartFailedTitle;
+
+  /// No description provided for @subCheckoutAwaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment in your browser, then come back to the app.'**
+  String get subCheckoutAwaitingBody;
+
+  /// No description provided for @subCheckoutOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page could not be opened. Try opening it again.'**
+  String get subCheckoutOpenFailed;
+
+  /// No description provided for @subCheckoutCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve finished, check payment'**
+  String get subCheckoutCheckNow;
+
+  /// No description provided for @subCheckoutReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open payment page again'**
+  String get subCheckoutReopen;
+
+  /// No description provided for @subCheckoutPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not confirmed yet'**
+  String get subCheckoutPendingTitle;
+
+  /// No description provided for @subCheckoutPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.'**
+  String get subCheckoutPendingBody;
+
+  /// No description provided for @subCheckoutRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get subCheckoutRefresh;
+
+  /// No description provided for @subCheckoutFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get subCheckoutFailedTitle;
+
+  /// No description provided for @subCheckoutFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription was not changed. You can try again.'**
+  String get subCheckoutFailedBody;
+
+  /// No description provided for @subCheckoutSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get subCheckoutSuccessTitle;
+
+  /// No description provided for @subCheckoutSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is confirmed.'**
+  String get subCheckoutSuccessBody;
+
+  /// No description provided for @subCheckoutContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the app'**
+  String get subCheckoutContinue;
 }
 
 class _AppLocalizationsDelegate

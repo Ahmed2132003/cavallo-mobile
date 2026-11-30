@@ -2802,5 +2802,21 @@
   "storageQuotaDialogTitle": "Your storage is full",
   "storageQuotaDialogBody": "You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.",
   "storageQuotaUpgrade": "Upgrade plan",
-  "storageQuotaManageContent": "Manage content"
+  "storageQuotaManageContent": "Manage content",
+  "subCheckoutTitle": "Payment",
+  "subCheckoutStarting": "Preparing the payment page",
+  "subCheckoutChecking": "Checking your payment",
+  "subCheckoutStartFailedTitle": "Could not start the payment",
+  "subCheckoutAwaitingBody": "Complete the payment in your browser, then come back to the app.",
+  "subCheckoutOpenFailed": "The payment page could not be opened. Try opening it again.",
+  "subCheckoutCheckNow": "I've finished, check payment",
+  "subCheckoutReopen": "Open payment page again",
+  "subCheckoutPendingTitle": "Payment not confirmed yet",
+  "subCheckoutPendingBody": "We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.",
+  "subCheckoutRefresh": "Refresh status",
+  "subCheckoutFailedTitle": "Payment failed",
+  "subCheckoutFailedBody": "Your subscription was not changed. You can try again.",
+  "subCheckoutSuccessTitle": "Payment successful",
+  "subCheckoutSuccessBody": "Your payment is confirmed.",
+  "subCheckoutContinue": "Back to the app"
 }

@@ -2908,4 +2908,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storageQuotaManageContent => 'إدارة المحتوى';
+
+  @override
+  String get subCheckoutTitle => 'الدفع';
+
+  @override
+  String get subCheckoutStarting => 'جارٍ تجهيز صفحة الدفع';
+
+  @override
+  String get subCheckoutChecking => 'جارٍ التحقق من الدفع';
+
+  @override
+  String get subCheckoutStartFailedTitle => 'تعذّر بدء الدفع';
+
+  @override
+  String get subCheckoutAwaitingBody =>
+      'أكمل الدفع في المتصفح ثم ارجع إلى التطبيق.';
+
+  @override
+  String get subCheckoutOpenFailed =>
+      'تعذّر فتح صفحة الدفع. حاول فتحها مرة أخرى.';
+
+  @override
+  String get subCheckoutCheckNow => 'انتهيت، تحقق من الدفع';
+
+  @override
+  String get subCheckoutReopen => 'فتح صفحة الدفع مرة أخرى';
+
+  @override
+  String get subCheckoutPendingTitle => 'لم يتم تأكيد الدفع بعد';
+
+  @override
+  String get subCheckoutPendingBody =>
+      'لم تصلنا النتيجة بعد. إذا كنت دفعت بالفعل فلا تدفع مرة أخرى، وحدّث الحالة بعد قليل.';
+
+  @override
+  String get subCheckoutRefresh => 'تحديث الحالة';
+
+  @override
+  String get subCheckoutFailedTitle => 'فشلت عملية الدفع';
+
+  @override
+  String get subCheckoutFailedBody =>
+      'لم يتغير اشتراكك. يمكنك المحاولة مرة أخرى.';
+
+  @override
+  String get subCheckoutSuccessTitle => 'تم الدفع بنجاح';
+
+  @override
+  String get subCheckoutSuccessBody => 'تم تأكيد عملية الدفع.';
+
+  @override
+  String get subCheckoutContinue => 'الرجوع إلى التطبيق';
 }

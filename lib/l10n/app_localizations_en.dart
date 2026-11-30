@@ -2865,4 +2865,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storageQuotaManageContent => 'Manage content';
+
+  @override
+  String get subCheckoutTitle => 'Payment';
+
+  @override
+  String get subCheckoutStarting => 'Preparing the payment page';
+
+  @override
+  String get subCheckoutChecking => 'Checking your payment';
+
+  @override
+  String get subCheckoutStartFailedTitle => 'Could not start the payment';
+
+  @override
+  String get subCheckoutAwaitingBody =>
+      'Complete the payment in your browser, then come back to the app.';
+
+  @override
+  String get subCheckoutOpenFailed =>
+      'The payment page could not be opened. Try opening it again.';
+
+  @override
+  String get subCheckoutCheckNow => 'I\'ve finished, check payment';
+
+  @override
+  String get subCheckoutReopen => 'Open payment page again';
+
+  @override
+  String get subCheckoutPendingTitle => 'Payment not confirmed yet';
+
+  @override
+  String get subCheckoutPendingBody =>
+      'We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.';
+
+  @override
+  String get subCheckoutRefresh => 'Refresh status';
+
+  @override
+  String get subCheckoutFailedTitle => 'Payment failed';
+
+  @override
+  String get subCheckoutFailedBody =>
+      'Your subscription was not changed. You can try again.';
+
+  @override
+  String get subCheckoutSuccessTitle => 'Payment successful';
+
+  @override
+  String get subCheckoutSuccessBody => 'Your payment is confirmed.';
+
+  @override
+  String get subCheckoutContinue => 'Back to the app';
 }

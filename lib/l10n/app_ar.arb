@@ -826,5 +826,21 @@
   "storageQuotaDialogTitle": "مساحتك امتلأت",
   "storageQuotaDialogBody": "استهلكت كل المساحة المتاحة في باقتك، لذلك لا يمكن حفظ رفعات جديدة. رقِّ باقتك أو احذف بعض المحتوى لتوفير مساحة.",
   "storageQuotaUpgrade": "ترقية الباقة",
-  "storageQuotaManageContent": "إدارة المحتوى"
+  "storageQuotaManageContent": "إدارة المحتوى",
+  "subCheckoutTitle": "الدفع",
+  "subCheckoutStarting": "جارٍ تجهيز صفحة الدفع",
+  "subCheckoutChecking": "جارٍ التحقق من الدفع",
+  "subCheckoutStartFailedTitle": "تعذّر بدء الدفع",
+  "subCheckoutAwaitingBody": "أكمل الدفع في المتصفح ثم ارجع إلى التطبيق.",
+  "subCheckoutOpenFailed": "تعذّر فتح صفحة الدفع. حاول فتحها مرة أخرى.",
+  "subCheckoutCheckNow": "انتهيت، تحقق من الدفع",
+  "subCheckoutReopen": "فتح صفحة الدفع مرة أخرى",
+  "subCheckoutPendingTitle": "لم يتم تأكيد الدفع بعد",
+  "subCheckoutPendingBody": "لم تصلنا النتيجة بعد. إذا كنت دفعت بالفعل فلا تدفع مرة أخرى، وحدّث الحالة بعد قليل.",
+  "subCheckoutRefresh": "تحديث الحالة",
+  "subCheckoutFailedTitle": "فشلت عملية الدفع",
+  "subCheckoutFailedBody": "لم يتغير اشتراكك. يمكنك المحاولة مرة أخرى.",
+  "subCheckoutSuccessTitle": "تم الدفع بنجاح",
+  "subCheckoutSuccessBody": "تم تأكيد عملية الدفع.",
+  "subCheckoutContinue": "الرجوع إلى التطبيق"
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,6 +47,7 @@ import '../features/stories/presentation/story_creation_screen.dart';
 import '../features/stories/presentation/story_list_screen.dart';
 import '../features/stories/presentation/story_viewer_screen.dart';
 import '../features/subscriptions/presentation/plans_screen.dart';
+import '../features/subscriptions/presentation/checkout_screen.dart';
 import '../core/network/subscription_required_bus.dart';
 import '../features/subscriptions/presentation/providers/subscription_providers.dart';
 import '../features/subscriptions/presentation/subscription_lock_policy.dart';
@@ -863,11 +864,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         // Part FL-02. Top-level under `/business-console`: Business-only gate
-        // applies. `onSubscribe` is wired by FL-03 (checkout); until then the
-        // subscribe buttons are disabled.
+        // applies. Part FL-03: checkout is pushed on top of this page (not a
+        // route of its own), so the URL stays the plans one while paying.
         path: RouteNames.subscriptionPlansPath,
         name: RouteNames.subscriptionPlans,
-        builder: (context, state) => const PlansScreen(),
+        builder:
+            (context, state) => PlansScreen(
+              onSubscribe: (selection) {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder:
+                        (_) => CheckoutScreen(
+                          selection: selection,
+                          onDone: () => context.go(RouteNames.homePath),
+                        ),
+                  ),
+                );
+              },
+            ),
       ),
       GoRoute(
         // Part FL-04. Guarded by the lock gate in `redirect`.
@@ -1032,6 +1046,7 @@ class _SessionRefreshListenable extends ChangeNotifier {
   }
 
   final Ref _ref;
+
   /// Guards against calling `ref.listen(businessProfileProvider, ...)`
   /// more than once — see this class's docstring.
   bool _businessProfileSubscribed = false;
