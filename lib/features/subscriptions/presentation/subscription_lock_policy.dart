@@ -9,7 +9,9 @@ final String _subscriptionSection = RouteNames.subscriptionPlansPath.substring(
 
 /// Extra locations reachable while locked (settings, language, ...).
 /// Filled once those route paths are confirmed.
-const List<String> kSubscriptionLockExtraAllowedPrefixes = <String>[];
+const List<String> kSubscriptionLockExtraAllowedPrefixes = <String>[
+  RouteNames.profilePath,
+];
 
 bool _matches(String location, String prefix) =>
     location == prefix || location.startsWith('$prefix/');
