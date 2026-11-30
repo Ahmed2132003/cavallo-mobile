@@ -103,11 +103,12 @@ class _StoryUploadTaskRow extends ConsumerWidget {
             ),
           ),
           if (isFailed) ...[
-            TextButton(
-              key: Key('storyUploadStatusBanner_retry_${task.id}'),
-              onPressed: () => notifier.retryFailedTask(task.id),
-              child: Text(l10n.commonRetry),
-            ),
+            if (!task.quotaExceeded)
+              TextButton(
+                key: Key('storyUploadStatusBanner_retry_${task.id}'),
+                onPressed: () => notifier.retryFailedTask(task.id),
+                child: Text(l10n.commonRetry),
+              ),
             IconButton(
               key: Key('storyUploadStatusBanner_discard_${task.id}'),
               tooltip: l10n.storyUploadDiscard,

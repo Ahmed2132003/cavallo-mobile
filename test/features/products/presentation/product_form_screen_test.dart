@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:social_commerce_app/core/network/api_failure.dart';
+import 'package:social_commerce_app/features/subscriptions/presentation/storage_quota_handler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:social_commerce_app/core/network/paginated_response.dart';
 import 'package:social_commerce_app/features/categories/data/category_repository_impl.dart';
@@ -42,7 +45,9 @@ class _FakeProductRepository implements ProductRepository {
 
   @override
   Future<PaginatedResponse<Product>> fetchOwnProducts() async =>
-      throw UnimplementedError('Not exercised by product_form_screen_test.dart');
+      throw UnimplementedError(
+        'Not exercised by product_form_screen_test.dart',
+      );
 
   @override
   Future<Product> createProduct({
@@ -110,8 +115,7 @@ class _FakeProductRepository implements ProductRepository {
 /// every create call so a test can assert variants were actually sent.
 class _FakeProductVariantRepository implements ProductVariantRepository {
   int createVariantCallCount = 0;
-  final List<({int productId, String name, String value})> createdVariants =
-      [];
+  final List<({int productId, String name, String value})> createdVariants = [];
 
   @override
   Future<ProductVariant> createVariant({
@@ -198,30 +202,36 @@ Future<void> _pumpScreen(
   await tester.pumpAndSettle();
 }
 
-Future<void> _tapSubmit(WidgetTester tester) async {
+Future<void> _tapSubmit(WidgetTester tester, {bool settle = true}) async {
   final finder = find.byKey(const Key('productForm_submitButton'));
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    // The quota path keeps a dialog (and its progress indicator) on screen,
+    // so pumpAndSettle would never settle; use bounded pumps instead.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 }
 
 void main() {
   group('ProductFormScreen — validation', () {
-    testWidgets(
-      'submitting an empty form shows every required-field error',
-      (tester) async {
-        await _pumpScreen(tester, productRepository: _FakeProductRepository());
+    testWidgets('submitting an empty form shows every required-field error', (
+      tester,
+    ) async {
+      await _pumpScreen(tester, productRepository: _FakeProductRepository());
 
-        await _tapSubmit(tester);
+      await _tapSubmit(tester);
 
-        expect(find.text('Name is required.'), findsOneWidget);
-        expect(find.text('Description is required.'), findsOneWidget);
-        expect(find.text('Price is required.'), findsOneWidget);
-        expect(find.text('Currency is required.'), findsOneWidget);
-        expect(find.text('Category is required.'), findsOneWidget);
-      },
-    );
+      expect(find.text('Name is required.'), findsOneWidget);
+      expect(find.text('Description is required.'), findsOneWidget);
+      expect(find.text('Price is required.'), findsOneWidget);
+      expect(find.text('Currency is required.'), findsOneWidget);
+      expect(find.text('Category is required.'), findsOneWidget);
+    });
 
     testWidgets('an invalid price shows a validation error', (tester) async {
       await _pumpScreen(tester, productRepository: _FakeProductRepository());
@@ -275,25 +285,26 @@ void main() {
             ],
             child: MaterialApp(
               home: Builder(
-                builder: (context) => Scaffold(
-                  body: ElevatedButton(
-                    onPressed: () async {
-                      final result = await Navigator.of(context).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) => const ProductFormScreen(),
-                        ),
-                      );
-                      // Surfacing the pop result as text lets the test
-                      // assert on it without needing a GoRouter harness
-                      // (this screen deliberately has no `RouteNames`
-                      // dependency — see its own class docstring).
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('POPPED_WITH:$result')),
-                      );
-                    },
-                    child: const Text('Open form'),
-                  ),
-                ),
+                builder:
+                    (context) => Scaffold(
+                      body: ElevatedButton(
+                        onPressed: () async {
+                          final result = await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => const ProductFormScreen(),
+                            ),
+                          );
+                          // Surfacing the pop result as text lets the test
+                          // assert on it without needing a GoRouter harness
+                          // (this screen deliberately has no `RouteNames`
+                          // dependency — see its own class docstring).
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('POPPED_WITH:$result')),
+                          );
+                        },
+                        child: const Text('Open form'),
+                      ),
+                    ),
               ),
             ),
           ),
@@ -328,9 +339,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Add one variant.
-        await tester.tap(
-          find.byKey(const Key('productForm_addVariantButton')),
-        );
+        await tester.tap(find.byKey(const Key('productForm_addVariantButton')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const Key('productForm_variantName_0')),
@@ -402,6 +411,134 @@ void main() {
             ?.text,
         'Size',
       );
+    });
+  });
+
+  group('ProductFormScreen — storage quota exceeded', () {
+    Future<_FakeProductRepository> openAndSubmit(
+      WidgetTester tester, {
+      required Object error,
+      bool settle = true,
+    }) async {
+      _growTestSurface(tester);
+      final productRepository =
+          _FakeProductRepository()..createProductError = error;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            productRepositoryProvider.overrideWithValue(productRepository),
+            productVariantRepositoryProvider.overrideWithValue(
+              _FakeProductVariantRepository(),
+            ),
+            categoryRepositoryProvider.overrideWith(
+              (ref) async => _FakeCategoryRepository(tree: _categories),
+            ),
+          ],
+          child: MaterialApp(
+            home: Builder(
+              builder:
+                  (context) => Scaffold(
+                    body: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) => const ProductFormScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text('Open form'),
+                    ),
+                  ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open form'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('productForm_nameField')),
+        'Cotton T-Shirt',
+      );
+      await tester.enterText(
+        find.byKey(const Key('productForm_descriptionField')),
+        'Plain white cotton t-shirt',
+      );
+      await tester.enterText(
+        find.byKey(const Key('productForm_priceField')),
+        '199.99',
+      );
+      await tester.tap(find.byKey(const Key('productForm_currencyDropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('EGP').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('productForm_categoryDropdown')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('— Men').last);
+      await tester.pumpAndSettle();
+
+      await _tapSubmit(tester, settle: settle);
+      return productRepository;
+    }
+
+    final quotaError = DioException(
+      requestOptions: RequestOptions(path: '/products/'),
+      error: const AuthFailure(
+        message: 'Storage quota exceeded.',
+        code: 'storage_quota_exceeded',
+      ),
+    );
+
+    testWidgets(
+      'storage_quota_exceeded shows the dialog, keeps the form, and adds '
+      'no duplicate inline error',
+      (tester) async {
+        final repo = await openAndSubmit(
+          tester,
+          error: quotaError,
+          settle: false,
+        );
+
+        expect(repo.createProductCallCount, 1);
+        expect(find.byKey(StorageQuotaKeys.dialog), findsOneWidget);
+        expect(find.text('Your storage is full'), findsOneWidget);
+        expect(find.byKey(StorageQuotaKeys.upgrade), findsOneWidget);
+        expect(find.byKey(StorageQuotaKeys.manage), findsOneWidget);
+        // No duplicated raw error text behind the dialog.
+        expect(find.text('Storage quota exceeded.'), findsNothing);
+        // The form (and the user's input) is still there.
+        expect(find.byType(ProductFormScreen), findsOneWidget);
+        expect(find.text('Cotton T-Shirt'), findsOneWidget);
+      },
+    );
+
+    testWidgets('"Manage content" closes the form back to the opener', (
+      tester,
+    ) async {
+      await openAndSubmit(tester, error: quotaError, settle: false);
+
+      await tester.tap(find.byKey(StorageQuotaKeys.manage));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProductFormScreen), findsNothing);
+      expect(find.text('Open form'), findsOneWidget);
+    });
+
+    testWidgets('a non-quota server error does not open the dialog', (
+      tester,
+    ) async {
+      await openAndSubmit(
+        tester,
+        error: DioException(
+          requestOptions: RequestOptions(path: '/products/'),
+          error: const ServerFailure(message: 'Boom.', code: 'SERVER_ERROR'),
+        ),
+      );
+
+      expect(find.byKey(StorageQuotaKeys.dialog), findsNothing);
+      expect(find.byType(ProductFormScreen), findsOneWidget);
     });
   });
 }
