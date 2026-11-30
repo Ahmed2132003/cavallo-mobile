@@ -15,6 +15,9 @@ import '../data/product_variant_repository_impl.dart';
 import '../domain/product_entity.dart';
 import '../domain/product_variant_entity.dart';
 import 'own_products_provider.dart';
+import '../../subscriptions/domain/storage_quota_error.dart';
+import '../../subscriptions/presentation/providers/subscription_providers.dart';
+import '../../subscriptions/presentation/storage_quota_handler.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
 
 /// Part P-033 scope: `lib/features/products/presentation/
@@ -254,7 +257,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
       await _syncVariants(productId);
       await ref.read(ownProductsProvider.notifier).refreshProducts();
-
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -264,6 +266,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _ => null,
       };
       if (!mounted) return;
+      if (isStorageQuotaExceeded(failure)) {
+        ref.invalidate(mySubscriptionProvider);
+        await showStorageQuotaDialog(
+          context,
+          kind: StorageContentKind.products,
+        );
+        return;
+      }
       setState(() {
         if (failure == null) {
           _generalError = context.l10n.commonGenericError;

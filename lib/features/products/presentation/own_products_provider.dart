@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/product_repository_impl.dart';
 import '../domain/product_entity.dart';
+import '../../subscriptions/presentation/providers/subscription_providers.dart';
 
 /// Part P-033 scope: `ownProductsProvider` — the single source of truth
 /// for "what does the signed-in Business account's own product list
@@ -138,6 +139,7 @@ class OwnProductsNotifier extends AsyncNotifier<List<Product>> {
   /// and no undo.
   Future<void> deleteProduct(int productId) async {
     await ref.read(productRepositoryProvider).deleteProduct(productId);
+    ref.invalidate(mySubscriptionProvider);
     await refreshProducts();
   }
 

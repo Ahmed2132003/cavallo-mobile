@@ -2784,5 +2784,23 @@
     "description": "Infinity plan: validation of the typed GB.",
     "placeholders": { "min": { "type": "int" }, "max": { "type": "int" } }
   },
-  "plansQuoteLoading": "Calculating price"
+  "plansQuoteLoading": "Calculating price",
+"storageUsageTitle": "Storage",
+  "storageUsageLabel": "{used} of {quota} used",
+  "@storageUsageLabel": { "placeholders": { "used": { "type": "String" }, "quota": { "type": "String" } } },
+  "storageUsageUsedOnly": "{used} used",
+  "@storageUsageUsedOnly": { "placeholders": { "used": { "type": "String" } } },
+  "storageUsageFullHint": "Your storage is full. Delete content or upgrade your plan to upload more.",
+  "storageSizeBytes": "{value} B",
+  "@storageSizeBytes": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeKb": "{value} KB",
+  "@storageSizeKb": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeMb": "{value} MB",
+  "@storageSizeMb": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeGb": "{value} GB",
+  "@storageSizeGb": { "placeholders": { "value": { "type": "String" } } },
+  "storageQuotaDialogTitle": "Your storage is full",
+  "storageQuotaDialogBody": "You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.",
+  "storageQuotaUpgrade": "Upgrade plan",
+  "storageQuotaManageContent": "Manage content"
 }

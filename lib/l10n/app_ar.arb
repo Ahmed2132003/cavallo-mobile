@@ -814,5 +814,17 @@
   },
   "plansGbFieldLabel": "المساحة (جيجابايت)",
   "plansGbRange": "أدخل عددًا صحيحًا من {min} إلى {max}.",
-  "plansQuoteLoading": "جارٍ حساب السعر"
+  "plansQuoteLoading": "جارٍ حساب السعر",
+"storageUsageTitle": "المساحة",
+  "storageUsageLabel": "{used} من {quota} مستخدمة",
+  "storageUsageUsedOnly": "المستخدم {used}",
+  "storageUsageFullHint": "مساحتك امتلأت. احذف بعض المحتوى أو رقِّ باقتك لرفع المزيد.",
+  "storageSizeBytes": "{value} بايت",
+  "storageSizeKb": "{value} كيلوبايت",
+  "storageSizeMb": "{value} ميجابايت",
+  "storageSizeGb": "{value} جيجابايت",
+  "storageQuotaDialogTitle": "مساحتك امتلأت",
+  "storageQuotaDialogBody": "استهلكت كل المساحة المتاحة في باقتك، لذلك لا يمكن حفظ رفعات جديدة. رقِّ باقتك أو احذف بعض المحتوى لتوفير مساحة.",
+  "storageQuotaUpgrade": "ترقية الباقة",
+  "storageQuotaManageContent": "إدارة المحتوى"
 }

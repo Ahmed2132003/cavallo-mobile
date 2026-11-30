@@ -11,6 +11,9 @@ import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import 'own_content_provider.dart';
+import '../../subscriptions/domain/storage_quota_error.dart';
+import '../../subscriptions/presentation/providers/subscription_providers.dart';
+import '../../subscriptions/presentation/storage_quota_handler.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
 
 /// Part P-044 scope: `lib/features/content/presentation/
@@ -162,7 +165,6 @@ class _ReelFormScreenState extends ConsumerState<ReelFormScreen> {
             caption: _captionController.text.trim(),
             videoFile: _videoFile!,
           );
-
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -172,6 +174,11 @@ class _ReelFormScreenState extends ConsumerState<ReelFormScreen> {
         _ => null,
       };
       if (!mounted) return;
+      if (isStorageQuotaExceeded(failure)) {
+        ref.invalidate(mySubscriptionProvider);
+        await showStorageQuotaDialog(context, kind: StorageContentKind.content);
+        return;
+      }
       setState(() {
         if (failure == null) {
           _generalError = context.l10n.commonGenericError;

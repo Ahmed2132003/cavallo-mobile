@@ -2815,4 +2815,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansQuoteLoading => 'Calculating price';
+
+  @override
+  String get storageUsageTitle => 'Storage';
+
+  @override
+  String storageUsageLabel(String used, String quota) {
+    return '$used of $quota used';
+  }
+
+  @override
+  String storageUsageUsedOnly(String used) {
+    return '$used used';
+  }
+
+  @override
+  String get storageUsageFullHint =>
+      'Your storage is full. Delete content or upgrade your plan to upload more.';
+
+  @override
+  String storageSizeBytes(String value) {
+    return '$value B';
+  }
+
+  @override
+  String storageSizeKb(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String storageSizeMb(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String storageSizeGb(String value) {
+    return '$value GB';
+  }
+
+  @override
+  String get storageQuotaDialogTitle => 'Your storage is full';
+
+  @override
+  String get storageQuotaDialogBody =>
+      'You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.';
+
+  @override
+  String get storageQuotaUpgrade => 'Upgrade plan';
+
+  @override
+  String get storageQuotaManageContent => 'Manage content';
 }

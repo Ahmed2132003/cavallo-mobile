@@ -4843,6 +4843,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calculating price'**
   String get plansQuoteLoading;
+
+  /// No description provided for @storageUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageUsageTitle;
+
+  /// No description provided for @storageUsageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {quota} used'**
+  String storageUsageLabel(String used, String quota);
+
+  /// No description provided for @storageUsageUsedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used'**
+  String storageUsageUsedOnly(String used);
+
+  /// No description provided for @storageUsageFullHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your storage is full. Delete content or upgrade your plan to upload more.'**
+  String get storageUsageFullHint;
+
+  /// No description provided for @storageSizeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} B'**
+  String storageSizeBytes(String value);
+
+  /// No description provided for @storageSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String storageSizeKb(String value);
+
+  /// No description provided for @storageSizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} MB'**
+  String storageSizeMb(String value);
+
+  /// No description provided for @storageSizeGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} GB'**
+  String storageSizeGb(String value);
+
+  /// No description provided for @storageQuotaDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your storage is full'**
+  String get storageQuotaDialogTitle;
+
+  /// No description provided for @storageQuotaDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.'**
+  String get storageQuotaDialogBody;
+
+  /// No description provided for @storageQuotaUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get storageQuotaUpgrade;
+
+  /// No description provided for @storageQuotaManageContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage content'**
+  String get storageQuotaManageContent;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import '../../../core/widgets/featured_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/subscription_entities.dart';
 import 'providers/subscription_providers.dart';
+import 'storage_usage_widget.dart';
 
 /// Part FL-02 — subscription plans screen (no payment: FL-03 owns checkout).
 ///
@@ -98,37 +99,46 @@ class PlansScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: CavalloAppBar(title: Text(l10n.plansTitle)),
-      body: switch (plans) {
-        AsyncData(:final value) => _PlansList(
-          plans: <PlanEntity>[
-            for (final PlanEntity p in value)
-              if (paidCodes.contains(p.code)) p,
-          ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
-          sub: sub,
-          onSubscribe: onSubscribe,
-        ),
-        AsyncError(:final error) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  localizedApiError(l10n, error),
-                  textAlign: TextAlign.center,
+      body: Column(
+        children: <Widget>[
+          const StorageUsageWidget(),
+          Expanded(
+            child: switch (plans) {
+              AsyncData(:final value) => _PlansList(
+                plans: <PlanEntity>[
+                  for (final PlanEntity p in value)
+                    if (paidCodes.contains(p.code)) p,
+                ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+                sub: sub,
+                onSubscribe: onSubscribe,
+              ),
+              AsyncError(:final error) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        localizedApiError(l10n, error),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      AppButton(
+                        label: l10n.commonRetry,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: () => ref.invalidate(plansProvider),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                AppButton(
-                  label: l10n.commonRetry,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () => ref.invalidate(plansProvider),
-                ),
-              ],
-            ),
+              ),
+              _ => const Center(
+                child: CircularProgressIndicator(key: loadingKey),
+              ),
+            },
           ),
-        ),
-        _ => const Center(child: CircularProgressIndicator(key: loadingKey)),
-      },
+        ],
+      ),
     );
   }
 }

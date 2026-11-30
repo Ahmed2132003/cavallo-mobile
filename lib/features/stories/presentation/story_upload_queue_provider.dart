@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_failure.dart';
+import '../../subscriptions/domain/storage_quota_error.dart';
+import '../../subscriptions/presentation/providers/subscription_providers.dart';
 import '../data/story_creation_repository.dart';
 
 /// Part P-051 scope: the background retry queue architecture Section 27
@@ -58,6 +60,7 @@ class UploadTask {
     required this.status,
     required this.cancelToken,
     this.errorMessage,
+    this.quotaExceeded = false,
   });
 
   final String id;
@@ -70,12 +73,13 @@ class UploadTask {
   /// human-readable reason shown next to the manual "try again"
   /// affordance (STEP 4).
   final String? errorMessage;
-
+  final bool quotaExceeded;
   UploadTask copyWith({
     int? attempt,
     UploadTaskStatus? status,
     CancelToken? cancelToken,
     String? errorMessage,
+    bool? quotaExceeded,
   }) {
     return UploadTask(
       id: id,
@@ -84,6 +88,7 @@ class UploadTask {
       status: status ?? this.status,
       cancelToken: cancelToken ?? this.cancelToken,
       errorMessage: errorMessage,
+      quotaExceeded: quotaExceeded ?? this.quotaExceeded,
     );
   }
 }
@@ -177,7 +182,11 @@ class StoryUploadQueueNotifier extends Notifier<List<UploadTask>> {
   /// [CancelToken] — the old one may already be cancelled/used.
   void retryFailedTask(String taskId) {
     final task = _findTask(taskId);
-    if (task == null || task.status != UploadTaskStatus.failed) return;
+    if (task == null ||
+        task.status != UploadTaskStatus.failed ||
+        task.quotaExceeded) {
+      return;
+    }
     _updateTask(
       taskId,
       (t) => t.copyWith(
@@ -219,6 +228,20 @@ class StoryUploadQueueNotifier extends Notifier<List<UploadTask>> {
             ? (e.error as ApiFailure).message
             : 'Upload failed.';
 
+    if (isStorageQuotaExceeded(e)) {
+      // Terminal: retrying can never succeed until space is freed.
+      _pendingTimers.remove(taskId)?.cancel();
+      _updateTask(
+        taskId,
+        (t) => t.copyWith(
+          status: UploadTaskStatus.failed,
+          errorMessage: message,
+          quotaExceeded: true,
+        ),
+      );
+      ref.invalidate(mySubscriptionProvider);
+      return;
+    }
     if (!_isRetryable(e)) {
       _updateTask(
         taskId,

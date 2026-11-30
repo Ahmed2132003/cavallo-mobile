@@ -2858,4 +2858,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plansQuoteLoading => 'جارٍ حساب السعر';
+
+  @override
+  String get storageUsageTitle => 'المساحة';
+
+  @override
+  String storageUsageLabel(String used, String quota) {
+    return '$used من $quota مستخدمة';
+  }
+
+  @override
+  String storageUsageUsedOnly(String used) {
+    return 'المستخدم $used';
+  }
+
+  @override
+  String get storageUsageFullHint =>
+      'مساحتك امتلأت. احذف بعض المحتوى أو رقِّ باقتك لرفع المزيد.';
+
+  @override
+  String storageSizeBytes(String value) {
+    return '$value بايت';
+  }
+
+  @override
+  String storageSizeKb(String value) {
+    return '$value كيلوبايت';
+  }
+
+  @override
+  String storageSizeMb(String value) {
+    return '$value ميجابايت';
+  }
+
+  @override
+  String storageSizeGb(String value) {
+    return '$value جيجابايت';
+  }
+
+  @override
+  String get storageQuotaDialogTitle => 'مساحتك امتلأت';
+
+  @override
+  String get storageQuotaDialogBody =>
+      'استهلكت كل المساحة المتاحة في باقتك، لذلك لا يمكن حفظ رفعات جديدة. رقِّ باقتك أو احذف بعض المحتوى لتوفير مساحة.';
+
+  @override
+  String get storageQuotaUpgrade => 'ترقية الباقة';
+
+  @override
+  String get storageQuotaManageContent => 'إدارة المحتوى';
 }
