@@ -20,10 +20,12 @@ import 'package:social_commerce_app/features/products/data/product_repository_im
 import 'package:social_commerce_app/features/products/domain/product_entity.dart';
 import 'package:social_commerce_app/features/products/domain/product_repository.dart';
 import 'package:social_commerce_app/features/products/presentation/product_list_screen.dart';
+import 'package:social_commerce_app/features/subscriptions/presentation/providers/subscription_providers.dart';
 import 'package:social_commerce_app/main.dart';
 import 'package:social_commerce_app/routing/app_router.dart';
 import 'package:social_commerce_app/routing/route_names.dart';
 import '../features/business_console/fake_analytics_repository.dart';
+import '../features/subscriptions/subscription_test_harness.dart';
 
 /// Part P-083 scope: router tests for the Business-only gate on
 /// `/business-console` (and everything under it), plus the console's
@@ -180,6 +182,11 @@ Future<_Pumped> _pumpApp(
       ),
       productRepositoryProvider.overrideWithValue(_FakeProductRepository()),
       analyticsRepositoryProvider.overrideWithValue(FakeAnalyticsRepository()),
+      // Part FL-06: a business user makes the router read the subscription;
+      // keep it on a fake (unlocked) so no real API call is made.
+      subscriptionRepositoryProvider.overrideWithValue(
+        FakeSubscriptionBackend(),
+      ),
     ],
   );
   addTearDown(container.dispose);
