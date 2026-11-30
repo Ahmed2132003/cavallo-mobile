@@ -521,6 +521,20 @@ const List<NavDestination> kNavigationManifest = [
   ),
 
   NavDestination(
+    id: RouteNames.subscriptionLocked,
+    routeName: RouteNames.subscriptionLocked,
+    allowedFor: _businessOnly,
+    entries: {
+      NavAudience.business: [
+        NavEntry(
+          NavEntryKind.inContextLink,
+          'Router redirect for a locked Business account (full-screen lock)',
+        ),
+      ],
+    },
+  ),
+
+  NavDestination(
     id: RouteNames.subscriptionPlans,
     routeName: RouteNames.subscriptionPlans,
     allowedFor: _businessOnly,

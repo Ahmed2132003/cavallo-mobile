@@ -2757,6 +2757,27 @@
     "placeholders": { "days": { "type": "int" } }
   },
   "plansCustomStorageLabel": "Choose your storage",
+  "subLockedTitle": "Subscription required",
+  "subLockedBodyTrial": "Your free trial has ended. Choose a plan to keep using your console and publishing content.",
+  "subLockedBodyPaid": "Your subscription has ended. Renew or choose a plan to keep using your account.",
+  "subPurgeWarning": "If you don't subscribe, your data and content may be permanently deleted.",
+  "subLockedPurgeCountdown": "{days, plural, =0{Your data will be deleted today unless you subscribe} one{Your data will be deleted in {days} day unless you subscribe} other{Your data will be deleted in {days} days unless you subscribe}}",
+  "@subLockedPurgeCountdown": {
+    "description": "Locked screen, free plan: days until data purge.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subChoosePlan": "Choose a plan",
+  "subLockedLogout": "Log out",
+  "subBannerTrialEnding": "{days, plural, =0{Your free trial ends today} one{{days} day left in your free trial} other{{days} days left in your free trial}}",
+  "@subBannerTrialEnding": {
+    "description": "Console banner during the last 7 days of the free trial.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subBannerPaidEnding": "{days, plural, =0{Your subscription ends today} one{Your subscription ends in {days} day} other{Your subscription ends in {days} days}}",
+  "@subBannerPaidEnding": {
+    "description": "Console banner shortly before a paid subscription ends.",
+    "placeholders": { "days": { "type": "int" } }
+  },
   "plansGbFieldLabel": "Storage (GB)",
   "plansGbRange": "Enter a whole number from {min} to {max}.",
   "@plansGbRange": {

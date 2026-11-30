@@ -62,7 +62,8 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,17 +84,18 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// No description provided for @hubEditMyProfile.
@@ -4769,6 +4772,60 @@ abstract class AppLocalizations {
   /// **'Choose your storage'**
   String get plansCustomStorageLabel;
 
+  /// No description provided for @subLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription required'**
+  String get subLockedTitle;
+
+  /// No description provided for @subLockedBodyTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free trial has ended. Choose a plan to keep using your console and publishing content.'**
+  String get subLockedBodyTrial;
+
+  /// No description provided for @subLockedBodyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has ended. Renew or choose a plan to keep using your account.'**
+  String get subLockedBodyPaid;
+
+  /// No description provided for @subPurgeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t subscribe, your data and content may be permanently deleted.'**
+  String get subPurgeWarning;
+
+  /// Locked screen, free plan: days until data purge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your data will be deleted today unless you subscribe} one{Your data will be deleted in {days} day unless you subscribe} other{Your data will be deleted in {days} days unless you subscribe}}'**
+  String subLockedPurgeCountdown(int days);
+
+  /// No description provided for @subChoosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan'**
+  String get subChoosePlan;
+
+  /// No description provided for @subLockedLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get subLockedLogout;
+
+  /// Console banner during the last 7 days of the free trial.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your free trial ends today} one{{days} day left in your free trial} other{{days} days left in your free trial}}'**
+  String subBannerTrialEnding(int days);
+
+  /// Console banner shortly before a paid subscription ends.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your subscription ends today} one{Your subscription ends in {days} day} other{Your subscription ends in {days} days}}'**
+  String subBannerPaidEnding(int days);
+
   /// No description provided for @plansGbFieldLabel.
   ///
   /// In en, this message translates to:
@@ -4788,7 +4845,8 @@ abstract class AppLocalizations {
   String get plansQuoteLoading;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -4797,25 +4855,26 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return AppLocalizationsAr();
-    case 'en': return AppLocalizationsEn();
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

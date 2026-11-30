@@ -47,6 +47,10 @@ import '../features/stories/presentation/story_creation_screen.dart';
 import '../features/stories/presentation/story_list_screen.dart';
 import '../features/stories/presentation/story_viewer_screen.dart';
 import '../features/subscriptions/presentation/plans_screen.dart';
+import '../core/network/subscription_required_bus.dart';
+import '../features/subscriptions/presentation/providers/subscription_providers.dart';
+import '../features/subscriptions/presentation/subscription_lock_policy.dart';
+import '../features/subscriptions/presentation/subscription_locked_screen.dart';
 import '../features/chat/domain/conversation.dart';
 import 'route_error_screen.dart';
 import 'route_names.dart';
@@ -401,6 +405,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (_isBusinessConsoleLocation(location) &&
           user.accountType != AccountType.business) {
         return RouteNames.homePath;
+      }
+      // --- Part FL-04: subscription lock gate (merchant/factory only) ---
+      // Providers are read ONLY for Business accounts (short-circuit), so
+      // customers/moderators never trigger a subscription fetch.
+      final bool isBusinessAccount = user.accountType == AccountType.business;
+      final String? lockRedirect = subscriptionLockRedirect(
+        location: location,
+        isBusinessAccount: isBusinessAccount,
+        isStaffOrModerator: user.isModerator || user.isStaff,
+        locked: isBusinessAccount && ref.read(isBusinessLockedProvider),
+        resolved:
+            isBusinessAccount && ref.read(mySubscriptionProvider) is AsyncData,
+      );
+      if (lockRedirect != null) {
+        return lockRedirect;
       }
 
       // --- Part P-040: third gate, moderator-only routes ---
@@ -851,6 +870,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PlansScreen(),
       ),
       GoRoute(
+        // Part FL-04. Guarded by the lock gate in `redirect`.
+        path: RouteNames.subscriptionLockedPath,
+        name: RouteNames.subscriptionLocked,
+        builder: (context, state) => const SubscriptionLockedScreen(),
+      ),
+      GoRoute(
         // Part P-044. Create-only — no `extra:` to read, unlike
         // `productForm` — see `PostFormScreen`'s own docstring.
         path: RouteNames.postFormPath,
@@ -995,6 +1020,7 @@ class _SessionRefreshListenable extends ChangeNotifier {
       sessionProvider,
       (previous, next) {
         _maybeSubscribeToBusinessProfile(next);
+        _maybeSubscribeToSubscription(next);
         notifyListeners();
       },
       // Catches the case where a session was already restored (a token
@@ -1006,10 +1032,69 @@ class _SessionRefreshListenable extends ChangeNotifier {
   }
 
   final Ref _ref;
-
   /// Guards against calling `ref.listen(businessProfileProvider, ...)`
   /// more than once — see this class's docstring.
   bool _businessProfileSubscribed = false;
+  bool _subscriptionSubscribed = false;
+  int? _subscriptionUserId;
+  DateTime? _lastRequiredRefresh;
+  int _futileRefreshes = 0;
+
+  @override
+  void dispose() {
+    SubscriptionRequiredBus.instance.removeListener(_onSubscriptionRequired);
+    super.dispose();
+  }
+
+  // Part FL-04. Keeps the (autoDispose) subscription providers alive for
+  // Business users and re-runs `redirect` when the lock state changes.
+  void _maybeSubscribeToSubscription(AsyncValue<Object?> session) {
+    final user = switch (session) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
+    if (user == null) {
+      _subscriptionUserId = null; // next login always refetches
+      return;
+    }
+    if (user is! User || user.accountType != AccountType.business) {
+      return;
+    }
+    if (!_subscriptionSubscribed) {
+      _subscriptionSubscribed = true;
+      _subscriptionUserId = user.id;
+      _ref.listen<bool>(isBusinessLockedProvider, (previous, next) {
+        if (next) _futileRefreshes = 0;
+        notifyListeners();
+      });
+      _ref.listen<AsyncValue<Object?>>(
+        mySubscriptionProvider,
+        (previous, next) => notifyListeners(),
+      );
+      SubscriptionRequiredBus.instance.addListener(_onSubscriptionRequired);
+    } else if (_subscriptionUserId != user.id) {
+      _subscriptionUserId = user.id;
+      _futileRefreshes = 0;
+      _ref.invalidate(mySubscriptionProvider);
+    }
+  }
+
+  // `subscription_required` from any API: refresh the state once; the
+  // lock listener above then redirects. Guards (already locked, in-flight,
+  // 5s throttle, max 2 refreshes that did not lock) make loops impossible.
+  void _onSubscriptionRequired() {
+    if (_ref.read(isBusinessLockedProvider)) return;
+    if (_ref.read(mySubscriptionProvider) is AsyncLoading) return;
+    if (_futileRefreshes >= 2) return;
+    final DateTime now = DateTime.now();
+    final DateTime? last = _lastRequiredRefresh;
+    if (last != null && now.difference(last) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastRequiredRefresh = now;
+    _futileRefreshes++;
+    _ref.invalidate(mySubscriptionProvider);
+  }
 
   void _maybeSubscribeToBusinessProfile(AsyncValue<Object?> session) {
     if (_businessProfileSubscribed) {

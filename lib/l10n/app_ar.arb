@@ -791,6 +791,27 @@
   "plansRenew": "تجديد",
   "plansTrialDaysLeft": "{days, plural, zero{باقي {days} يوم على انتهاء التجربة المجانية} one{باقٍ يوم واحد على انتهاء التجربة المجانية} two{باقٍ يومان على انتهاء التجربة المجانية} few{باقي {days} أيام على انتهاء التجربة المجانية} many{باقي {days} يومًا على انتهاء التجربة المجانية} other{باقي {days} يوم على انتهاء التجربة المجانية}}",
   "plansCustomStorageLabel": "اختر مساحة التخزين",
+  "subLockedTitle": "الاشتراك مطلوب",
+  "subLockedBodyTrial": "انتهت فترتك التجريبية. اختر باقة لتكمل استخدام لوحة التحكم ونشر المحتوى.",
+  "subLockedBodyPaid": "انتهى اشتراكك. جدّد أو اختر باقة لتكمل استخدام حسابك.",
+  "subPurgeWarning": "إذا لم تشترك، قد يتم مسح بياناتك ومحتواك نهائيًا.",
+  "subLockedPurgeCountdown": "{days, plural, zero{سيتم مسح بياناتك اليوم إن لم تشترك} one{سيتم مسح بياناتك بعد يوم واحد إن لم تشترك} two{سيتم مسح بياناتك بعد يومين إن لم تشترك} few{سيتم مسح بياناتك بعد {days} أيام إن لم تشترك} many{سيتم مسح بياناتك بعد {days} يومًا إن لم تشترك} other{سيتم مسح بياناتك بعد {days} يوم إن لم تشترك}}",
+  "@subLockedPurgeCountdown": {
+    "description": "Locked screen, free plan: days until data purge.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subChoosePlan": "اختر باقة",
+  "subLockedLogout": "تسجيل الخروج",
+  "subBannerTrialEnding": "{days, plural, zero{تنتهي تجربتك المجانية اليوم} one{باقي يوم واحد على نهاية تجربتك المجانية} two{باقي يومان على نهاية تجربتك المجانية} few{باقي {days} أيام على نهاية تجربتك المجانية} many{باقي {days} يومًا على نهاية تجربتك المجانية} other{باقي {days} يوم على نهاية تجربتك المجانية}}",
+  "@subBannerTrialEnding": {
+    "description": "Console banner during the last 7 days of the free trial.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subBannerPaidEnding": "{days, plural, zero{ينتهي اشتراكك اليوم} one{ينتهي اشتراكك خلال يوم واحد} two{ينتهي اشتراكك خلال يومين} few{ينتهي اشتراكك خلال {days} أيام} many{ينتهي اشتراكك خلال {days} يومًا} other{ينتهي اشتراكك خلال {days} يوم}}",
+  "@subBannerPaidEnding": {
+    "description": "Console banner shortly before a paid subscription ends.",
+    "placeholders": { "days": { "type": "int" } }
+  },
   "plansGbFieldLabel": "المساحة (جيجابايت)",
   "plansGbRange": "أدخل عددًا صحيحًا من {min} إلى {max}.",
   "plansQuoteLoading": "جارٍ حساب السعر"

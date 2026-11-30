@@ -13,6 +13,7 @@ import '../../stories/domain/own_story_entity.dart';
 import '../../stories/presentation/own_stories_provider.dart';
 import '../../stories/presentation/story_list_screen.dart'
     show storyListClockProvider;
+import '../../subscriptions/presentation/subscription_banner.dart';
 import 'analytics_provider.dart';
 import 'analytics_summary.dart';
 
@@ -92,15 +93,21 @@ class ConsoleDashboardCards extends ConsumerWidget {
       ),
     ];
 
-    return SizedBox(
-      height: 120,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        itemCount: cards.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) => cards[index],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const SubscriptionBanner(),
+        SizedBox(
+          height: 120,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            itemCount: cards.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => cards[index],
+          ),
+        ),
+      ],
     );
   }
 }

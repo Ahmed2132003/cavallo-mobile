@@ -204,6 +204,7 @@ class RouteNames {
 
   /// Part FL-02 — the subscription plans screen (Business only).
   static const String subscriptionPlans = 'subscriptionPlans';
+  static const String subscriptionLocked = 'subscriptionLocked';
 
   /// Part BI-04 — one product's analytics (nested under [businessAnalytics]).
   /// Uses [idParam].
@@ -344,6 +345,9 @@ class RouteNames {
   /// Business-only gate covers it; top-level, so it opens above the shell.
   static const String subscriptionPlansPath =
       '/business-console/subscription/plans';
+  // Part FL-04. Top-level (outside /business-console) so the screen is
+  // reachable while everything else is locked.
+  static const String subscriptionLockedPath = '/subscription-locked';
 
   /// Part BI-04 — see [businessAnalyticsProduct]. The router registers it as
   /// the child path `product/:id` of [businessAnalyticsPath], so the full

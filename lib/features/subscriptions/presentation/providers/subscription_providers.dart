@@ -33,3 +33,7 @@ final Provider<bool> isBusinessLockedProvider = Provider.autoDispose<bool>((
 ) {
   return ref.watch(mySubscriptionProvider).value?.locked ?? false;
 });
+
+/// Injectable clock so banner/locked-screen day maths are testable.
+final Provider<DateTime Function()> subscriptionClockProvider =
+    Provider<DateTime Function()>((Ref ref) => DateTime.now);
