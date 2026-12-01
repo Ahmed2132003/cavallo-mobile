@@ -118,6 +118,7 @@ GoRouter _stubRouter() {
       stub(RouteNames.contentList, RouteNames.contentListPath),
       stub(RouteNames.storyList, RouteNames.storyListPath),
       stub(RouteNames.businessAnalytics, RouteNames.businessAnalyticsPath),
+      stub(RouteNames.subscriptionPlans, RouteNames.subscriptionPlansPath),
       stub(RouteNames.editMyProfile, RouteNames.editMyProfilePath),
     ],
   );
@@ -381,6 +382,7 @@ void main() {
       RouteNames.contentList,
       RouteNames.storyList,
       RouteNames.businessAnalytics,
+      RouteNames.subscriptionPlans,
     ]) {
       testWidgets('Business tools row: $route', (WidgetTester tester) async {
         await expectTapOpens(

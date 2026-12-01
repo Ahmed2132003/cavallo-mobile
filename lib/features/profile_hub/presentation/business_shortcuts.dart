@@ -25,6 +25,7 @@ class BusinessShortcuts extends StatelessWidget {
     RouteNames.contentList,
     RouteNames.storyList,
     RouteNames.businessAnalytics,
+    RouteNames.subscriptionPlans,
   ];
 
   /// Key of the shortcut that opens [routeName].
@@ -69,6 +70,11 @@ class BusinessShortcuts extends StatelessWidget {
             RouteNames.businessAnalytics,
             Icons.insights_outlined,
             l10n.hubAnalytics,
+          ),
+          shortcut(
+            RouteNames.subscriptionPlans,
+            Icons.workspace_premium_outlined,
+            l10n.plansTitle,
           ),
         ],
       ),

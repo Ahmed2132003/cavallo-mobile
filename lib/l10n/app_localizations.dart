@@ -62,7 +62,8 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,17 +84,18 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// No description provided for @hubEditMyProfile.
@@ -286,6 +289,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This item has already changed. Refresh and try again.'**
   String get errorConflict;
+
+  /// Backend code SUBSCRIPTION_REQUIRED (HTTP 403): the business is locked or has no active subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has ended. Renew your plan to continue.'**
+  String get errorSubscriptionRequired;
+
+  /// Backend code STORAGE_QUOTA_EXCEEDED (HTTP 403) when an upload would exceed the plan's storage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all of your storage. Upgrade your plan or delete some files to continue.'**
+  String get errorStorageQuotaExceeded;
+
+  /// Backend code downgrade_blocked_usage (HTTP 409): current usage is above the target plan's quota.
+  ///
+  /// In en, this message translates to:
+  /// **'You are using more storage than this plan includes. Free up space before switching to it.'**
+  String get errorDowngradeBlockedUsage;
+
+  /// Backend code downgrade_already_pending (HTTP 409): a downgrade is already scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan change is already scheduled for the end of your current period.'**
+  String get errorDowngradeAlreadyPending;
 
   /// Backend code SERVICE_UNAVAILABLE.
   ///
@@ -4696,9 +4723,298 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View data is not available for this period.'**
   String get biViewsUnavailable;
+
+  /// Plans screen title, hub row, shortcut tooltip and console card label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans'**
+  String get plansTitle;
+
+  /// No description provided for @plansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans are available right now.'**
+  String get plansEmpty;
+
+  /// Storage size of a plan. gb is already formatted text.
+  ///
+  /// In en, this message translates to:
+  /// **'{gb} GB'**
+  String plansStorage(String gb);
+
+  /// No description provided for @plansCurrentPlanBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get plansCurrentPlanBadge;
+
+  /// No description provided for @plansSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plansSubscribe;
+
+  /// No description provided for @plansRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get plansRenew;
+
+  /// Free plan banner: days left. days picks the plural form.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{{days} day left in your free trial} other{{days} days left in your free trial}}'**
+  String plansTrialDaysLeft(int days);
+
+  /// No description provided for @plansCustomStorageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your storage'**
+  String get plansCustomStorageLabel;
+
+  /// No description provided for @subLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription required'**
+  String get subLockedTitle;
+
+  /// No description provided for @subLockedBodyTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free trial has ended. Choose a plan to keep using your console and publishing content.'**
+  String get subLockedBodyTrial;
+
+  /// No description provided for @subLockedBodyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has ended. Renew or choose a plan to keep using your account.'**
+  String get subLockedBodyPaid;
+
+  /// No description provided for @subPurgeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t subscribe, your data and content may be permanently deleted.'**
+  String get subPurgeWarning;
+
+  /// Locked screen, free plan: days until data purge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your data will be deleted today unless you subscribe} one{Your data will be deleted in {days} day unless you subscribe} other{Your data will be deleted in {days} days unless you subscribe}}'**
+  String subLockedPurgeCountdown(int days);
+
+  /// No description provided for @subChoosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan'**
+  String get subChoosePlan;
+
+  /// No description provided for @subLockedLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get subLockedLogout;
+
+  /// Console banner during the last 7 days of the free trial.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your free trial ends today} one{{days} day left in your free trial} other{{days} days left in your free trial}}'**
+  String subBannerTrialEnding(int days);
+
+  /// Console banner shortly before a paid subscription ends.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Your subscription ends today} one{Your subscription ends in {days} day} other{Your subscription ends in {days} days}}'**
+  String subBannerPaidEnding(int days);
+
+  /// No description provided for @plansGbFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage (GB)'**
+  String get plansGbFieldLabel;
+
+  /// Infinity plan: validation of the typed GB.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max}.'**
+  String plansGbRange(int min, int max);
+
+  /// No description provided for @plansQuoteLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating price'**
+  String get plansQuoteLoading;
+
+  /// No description provided for @storageUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageUsageTitle;
+
+  /// No description provided for @storageUsageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {quota} used'**
+  String storageUsageLabel(String used, String quota);
+
+  /// No description provided for @storageUsageUsedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used'**
+  String storageUsageUsedOnly(String used);
+
+  /// No description provided for @storageUsageFullHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your storage is full. Delete content or upgrade your plan to upload more.'**
+  String get storageUsageFullHint;
+
+  /// No description provided for @storageSizeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} B'**
+  String storageSizeBytes(String value);
+
+  /// No description provided for @storageSizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String storageSizeKb(String value);
+
+  /// No description provided for @storageSizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} MB'**
+  String storageSizeMb(String value);
+
+  /// No description provided for @storageSizeGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} GB'**
+  String storageSizeGb(String value);
+
+  /// No description provided for @storageQuotaDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your storage is full'**
+  String get storageQuotaDialogTitle;
+
+  /// No description provided for @storageQuotaDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.'**
+  String get storageQuotaDialogBody;
+
+  /// No description provided for @storageQuotaUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get storageQuotaUpgrade;
+
+  /// No description provided for @storageQuotaManageContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage content'**
+  String get storageQuotaManageContent;
+
+  /// No description provided for @subCheckoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get subCheckoutTitle;
+
+  /// No description provided for @subCheckoutStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the payment page'**
+  String get subCheckoutStarting;
+
+  /// No description provided for @subCheckoutChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your payment'**
+  String get subCheckoutChecking;
+
+  /// No description provided for @subCheckoutStartFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the payment'**
+  String get subCheckoutStartFailedTitle;
+
+  /// No description provided for @subCheckoutAwaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment in your browser, then come back to the app.'**
+  String get subCheckoutAwaitingBody;
+
+  /// No description provided for @subCheckoutOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment page could not be opened. Try opening it again.'**
+  String get subCheckoutOpenFailed;
+
+  /// No description provided for @subCheckoutCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve finished, check payment'**
+  String get subCheckoutCheckNow;
+
+  /// No description provided for @subCheckoutReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open payment page again'**
+  String get subCheckoutReopen;
+
+  /// No description provided for @subCheckoutPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not confirmed yet'**
+  String get subCheckoutPendingTitle;
+
+  /// No description provided for @subCheckoutPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.'**
+  String get subCheckoutPendingBody;
+
+  /// No description provided for @subCheckoutRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get subCheckoutRefresh;
+
+  /// No description provided for @subCheckoutFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get subCheckoutFailedTitle;
+
+  /// No description provided for @subCheckoutFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription was not changed. You can try again.'**
+  String get subCheckoutFailedBody;
+
+  /// No description provided for @subCheckoutSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get subCheckoutSuccessTitle;
+
+  /// No description provided for @subCheckoutSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is confirmed.'**
+  String get subCheckoutSuccessBody;
+
+  /// No description provided for @subCheckoutContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the app'**
+  String get subCheckoutContinue;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -4707,25 +5023,26 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return AppLocalizationsAr();
-    case 'en': return AppLocalizationsEn();
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

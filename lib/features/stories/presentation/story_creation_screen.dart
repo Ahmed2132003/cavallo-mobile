@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/widgets/app_button.dart';
+import 'dart:async';
+import '../../subscriptions/presentation/storage_quota_handler.dart';
 import 'story_upload_queue_provider.dart';
 import 'story_upload_status_banner.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
@@ -60,6 +62,30 @@ class StoryCreationScreen extends ConsumerStatefulWidget {
 }
 
 class _StoryCreationScreenState extends ConsumerState<StoryCreationScreen> {
+  final Set<String> _quotaNotified = <String>{};
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<List<UploadTask>>(storyUploadQueueProvider, (
+      previous,
+      next,
+    ) {
+      for (final UploadTask task in next) {
+        if (task.status == UploadTaskStatus.failed &&
+            task.quotaExceeded &&
+            _quotaNotified.add(task.id)) {
+          unawaited(_onQuotaExceeded(task.id));
+        }
+      }
+    });
+  }
+
+  Future<void> _onQuotaExceeded(String taskId) async {
+    ref.read(storyUploadQueueProvider.notifier).discard(taskId);
+    if (!mounted) return;
+    await showStorageQuotaDialog(context, kind: StorageContentKind.stories);
+  }
+
   File? _mediaFile;
   bool _isVideo = false;
   String? _mediaError;

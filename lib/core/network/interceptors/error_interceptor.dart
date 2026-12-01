@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../api_failure.dart';
+import '../subscription_required_bus.dart';
 
 /// Part P-004 scope: maps every [DioException] to a typed [ApiFailure] and
 /// rethrows a new [DioException] carrying that failure in its `error`
@@ -24,6 +25,10 @@ class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final failure = _mapToFailure(err);
+    if (_parseEnvelope(err.response?.data)?.code.toLowerCase() ==
+        kSubscriptionRequiredCode) {
+      SubscriptionRequiredBus.instance.signal();
+    }
     handler.next(
       DioException(
         requestOptions: err.requestOptions,

@@ -103,6 +103,22 @@
   "@errorConflict": {
     "description": "Backend code CONFLICT (state conflict, e.g. already moderated)."
   },
+  "errorSubscriptionRequired": "Your subscription has ended. Renew your plan to continue.",
+  "@errorSubscriptionRequired": {
+    "description": "Backend code SUBSCRIPTION_REQUIRED (HTTP 403): the business is locked or has no active subscription."
+  },
+  "errorStorageQuotaExceeded": "You have used all of your storage. Upgrade your plan or delete some files to continue.",
+  "@errorStorageQuotaExceeded": {
+    "description": "Backend code STORAGE_QUOTA_EXCEEDED (HTTP 403) when an upload would exceed the plan's storage."
+  },
+  "errorDowngradeBlockedUsage": "You are using more storage than this plan includes. Free up space before switching to it.",
+  "@errorDowngradeBlockedUsage": {
+    "description": "Backend code downgrade_blocked_usage (HTTP 409): current usage is above the target plan's quota."
+  },
+  "errorDowngradeAlreadyPending": "A plan change is already scheduled for the end of your current period.",
+  "@errorDowngradeAlreadyPending": {
+    "description": "Backend code downgrade_already_pending (HTTP 409): a downgrade is already scheduled."
+  },
   "errorServiceUnavailable": "This service is not available right now. Please try again later.",
   "@errorServiceUnavailable": {
     "description": "Backend code SERVICE_UNAVAILABLE."
@@ -2723,5 +2739,84 @@
   "biTotalSales": "Total sales",
   "biUnits": "Units",
   "biViewsIncomplete": "Views are not complete for this period. Rates that depend on views and the previous-period comparison are not shown.",
-  "biViewsUnavailable": "View data is not available for this period."
+  "biViewsUnavailable": "View data is not available for this period.",
+  "plansTitle": "Subscription plans",
+  "@plansTitle": { "description": "Plans screen title, hub row, shortcut tooltip and console card label." },
+  "plansEmpty": "No plans are available right now.",
+  "plansStorage": "{gb} GB",
+  "@plansStorage": {
+    "description": "Storage size of a plan. gb is already formatted text.",
+    "placeholders": { "gb": { "type": "String" } }
+  },
+  "plansCurrentPlanBadge": "Current plan",
+  "plansSubscribe": "Subscribe",
+  "plansRenew": "Renew",
+  "plansTrialDaysLeft": "{days, plural, one{{days} day left in your free trial} other{{days} days left in your free trial}}",
+  "@plansTrialDaysLeft": {
+    "description": "Free plan banner: days left. days picks the plural form.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "plansCustomStorageLabel": "Choose your storage",
+  "subLockedTitle": "Subscription required",
+  "subLockedBodyTrial": "Your free trial has ended. Choose a plan to keep using your console and publishing content.",
+  "subLockedBodyPaid": "Your subscription has ended. Renew or choose a plan to keep using your account.",
+  "subPurgeWarning": "If you don't subscribe, your data and content may be permanently deleted.",
+  "subLockedPurgeCountdown": "{days, plural, =0{Your data will be deleted today unless you subscribe} one{Your data will be deleted in {days} day unless you subscribe} other{Your data will be deleted in {days} days unless you subscribe}}",
+  "@subLockedPurgeCountdown": {
+    "description": "Locked screen, free plan: days until data purge.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subChoosePlan": "Choose a plan",
+  "subLockedLogout": "Log out",
+  "subBannerTrialEnding": "{days, plural, =0{Your free trial ends today} one{{days} day left in your free trial} other{{days} days left in your free trial}}",
+  "@subBannerTrialEnding": {
+    "description": "Console banner during the last 7 days of the free trial.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "subBannerPaidEnding": "{days, plural, =0{Your subscription ends today} one{Your subscription ends in {days} day} other{Your subscription ends in {days} days}}",
+  "@subBannerPaidEnding": {
+    "description": "Console banner shortly before a paid subscription ends.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "plansGbFieldLabel": "Storage (GB)",
+  "plansGbRange": "Enter a whole number from {min} to {max}.",
+  "@plansGbRange": {
+    "description": "Infinity plan: validation of the typed GB.",
+    "placeholders": { "min": { "type": "int" }, "max": { "type": "int" } }
+  },
+  "plansQuoteLoading": "Calculating price",
+"storageUsageTitle": "Storage",
+  "storageUsageLabel": "{used} of {quota} used",
+  "@storageUsageLabel": { "placeholders": { "used": { "type": "String" }, "quota": { "type": "String" } } },
+  "storageUsageUsedOnly": "{used} used",
+  "@storageUsageUsedOnly": { "placeholders": { "used": { "type": "String" } } },
+  "storageUsageFullHint": "Your storage is full. Delete content or upgrade your plan to upload more.",
+  "storageSizeBytes": "{value} B",
+  "@storageSizeBytes": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeKb": "{value} KB",
+  "@storageSizeKb": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeMb": "{value} MB",
+  "@storageSizeMb": { "placeholders": { "value": { "type": "String" } } },
+  "storageSizeGb": "{value} GB",
+  "@storageSizeGb": { "placeholders": { "value": { "type": "String" } } },
+  "storageQuotaDialogTitle": "Your storage is full",
+  "storageQuotaDialogBody": "You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.",
+  "storageQuotaUpgrade": "Upgrade plan",
+  "storageQuotaManageContent": "Manage content",
+  "subCheckoutTitle": "Payment",
+  "subCheckoutStarting": "Preparing the payment page",
+  "subCheckoutChecking": "Checking your payment",
+  "subCheckoutStartFailedTitle": "Could not start the payment",
+  "subCheckoutAwaitingBody": "Complete the payment in your browser, then come back to the app.",
+  "subCheckoutOpenFailed": "The payment page could not be opened. Try opening it again.",
+  "subCheckoutCheckNow": "I've finished, check payment",
+  "subCheckoutReopen": "Open payment page again",
+  "subCheckoutPendingTitle": "Payment not confirmed yet",
+  "subCheckoutPendingBody": "We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.",
+  "subCheckoutRefresh": "Refresh status",
+  "subCheckoutFailedTitle": "Payment failed",
+  "subCheckoutFailedBody": "Your subscription was not changed. You can try again.",
+  "subCheckoutSuccessTitle": "Payment successful",
+  "subCheckoutSuccessBody": "Your payment is confirmed.",
+  "subCheckoutContinue": "Back to the app"
 }

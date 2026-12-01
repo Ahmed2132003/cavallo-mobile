@@ -96,6 +96,7 @@ GoRouter _stubRouter() {
       stub(RouteNames.contentList, RouteNames.contentListPath),
       stub(RouteNames.storyList, RouteNames.storyListPath),
       stub(RouteNames.businessAnalytics, RouteNames.businessAnalyticsPath),
+      stub(RouteNames.subscriptionPlans, RouteNames.subscriptionPlansPath),
     ],
   );
 }
@@ -152,6 +153,7 @@ void main() {
       expect(find.byTooltip('Content'), findsOneWidget);
       expect(find.byTooltip('Stories'), findsOneWidget);
       expect(find.byTooltip('Analytics'), findsOneWidget);
+      expect(find.byTooltip('Subscription plans'), findsOneWidget);
     });
 
     for (final String routeName in BusinessShortcuts.routeNames) {
@@ -192,22 +194,23 @@ void main() {
       }
     });
 
-    testWidgets('Arabic: the shortcuts are drawn and the page is right-to-left', (
-      WidgetTester tester,
-    ) async {
-      await _pumpHub(tester, user: _business, locale: const Locale('ar'));
+    testWidgets(
+      'Arabic: the shortcuts are drawn and the page is right-to-left',
+      (WidgetTester tester) async {
+        await _pumpHub(tester, user: _business, locale: const Locale('ar'));
 
-      for (final String routeName in BusinessShortcuts.routeNames) {
+        for (final String routeName in BusinessShortcuts.routeNames) {
+          expect(
+            find.byKey(BusinessShortcuts.shortcutKey(routeName)),
+            findsOneWidget,
+            reason: routeName,
+          );
+        }
         expect(
-          find.byKey(BusinessShortcuts.shortcutKey(routeName)),
-          findsOneWidget,
-          reason: routeName,
+          Directionality.of(tester.element(find.byType(BusinessShortcuts))),
+          TextDirection.rtl,
         );
-      }
-      expect(
-        Directionality.of(tester.element(find.byType(BusinessShortcuts))),
-        TextDirection.rtl,
-      );
-    });
+      },
+    );
   });
 }

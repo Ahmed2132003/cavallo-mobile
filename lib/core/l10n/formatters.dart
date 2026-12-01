@@ -85,6 +85,30 @@ class AppFormatters {
   }
 
   /// `count / unit` truncated to one decimal, as plain Western-digit text.
+  static const int _kb = 1024;
+  static const int _mb = 1024 * 1024;
+  static const int _gb = 1024 * 1024 * 1024;
+  String storageSize(int bytes) {
+    final int value = bytes < 0 ? 0 : bytes;
+    if (value < _kb) {
+      return _l10n.storageSizeBytes('$value');
+    }
+    if (value < _mb) {
+      return _l10n.storageSizeKb(_binaryTenths(value, _kb));
+    }
+    if (value < _gb) {
+      return _l10n.storageSizeMb(_binaryTenths(value, _mb));
+    }
+    return _l10n.storageSizeGb(_binaryTenths(value, _gb));
+  }
+
+  static String _binaryTenths(int value, int unit) {
+    final int tenths = (value * 10) ~/ unit;
+    final int whole = tenths ~/ 10;
+    final int fraction = tenths % 10;
+    return fraction == 0 ? '$whole' : '$whole.$fraction';
+  }
+
   static String _oneDecimal(int count, int unit) {
     final int tenths = count ~/ (unit ~/ 10);
     final int whole = tenths ~/ 10;
