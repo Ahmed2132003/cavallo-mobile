@@ -13,7 +13,7 @@ import 'package:social_commerce_app/features/search/presentation/search_provider
 
 /// Same composite-string-key convention as other hand-written fakes in
 /// this project when a fake needs to distinguish calls by more than
-/// one argument — `SearchFilters.toString()` (STEP 1) is already
+/// one argument â€” `SearchFilters.toString()` (STEP 1) is already
 /// value-based, so it's safe to use directly inside the key.
 String _pageKey(String? q, SearchFilters filters, String? cursor) =>
     '$q|$filters|$cursor';
@@ -277,6 +277,39 @@ void main() {
       final state = container.read(searchProvider).value!;
       expect(state.items.map((r) => r.id), [1]); // still there
       expect(state.isLoadingMore, isFalse);
+    },
+  );
+
+  test(
+    'loadMore() failure sets loadMoreFailed and blocks further automatic '
+    'loads until the user retries',
+    () async {
+      final fake = _FakeSearchRepository({
+        _pageKey('x', const SearchFilters(), null): SearchPage(
+          items: [_prod(1)],
+          nextCursor: 'cursor-a',
+        ),
+      });
+      final container = ProviderContainer(
+        overrides: [searchRepositoryProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+      await container.read(searchProvider.future);
+      await container.read(searchProvider.notifier).search(q: 'x');
+
+      fake.throwOnNextCall = Exception('network down');
+      await expectLater(
+        container.read(searchProvider.notifier).loadMore(),
+        throwsA(isA<Exception>()),
+      );
+
+      final failed = container.read(searchProvider).value!;
+      expect(failed.loadMoreFailed, isTrue);
+      expect(failed.items.map((r) => r.id), [1]);
+
+      final callsAfterFailure = fake.callCount;
+      await container.read(searchProvider.notifier).loadMore();
+      expect(fake.callCount, callsAfterFailure);
     },
   );
 }

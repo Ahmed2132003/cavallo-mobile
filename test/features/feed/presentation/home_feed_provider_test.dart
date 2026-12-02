@@ -7,7 +7,7 @@ import 'package:social_commerce_app/features/feed/domain/feed_page_entity.dart';
 import 'package:social_commerce_app/features/feed/domain/feed_repository.dart';
 import 'package:social_commerce_app/features/feed/presentation/home_feed_provider.dart';
 
-/// A hand-written fake — no mocking package needed for this narrow an
+/// A hand-written fake â€” no mocking package needed for this narrow an
 /// interface, same convention as other provider-level tests in this
 /// project that fake a single-method repository directly.
 class _FakeFeedRepository implements FeedRepository {
@@ -106,4 +106,74 @@ void main() {
     expect(state.items, hasLength(2));
     expect(fake.cursorsRequested.first, isNull);
   });
+
+  test(
+    'loadMore() drops the items the backend serves again after wrapping '
+    'around, and stops once a page adds nothing new',
+    () async {
+      final fake = _FakeFeedRepository({
+        null: FeedPage(items: [_post(1), _post(2)], nextCursor: 'cursor-a'),
+        'cursor-a': FeedPage(
+          items: [_post(2), _post(3)],
+          nextCursor: 'cursor-b',
+        ),
+        'cursor-b': FeedPage(
+          items: [_post(1), _post(2)],
+          nextCursor: 'cursor-c',
+        ),
+      });
+      final container = ProviderContainer(
+        overrides: [feedRepositoryProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+      await container.read(homeFeedProvider.future);
+
+      await container.read(homeFeedProvider.notifier).loadMore();
+      var state = container.read(homeFeedProvider).value!;
+      expect(state.items.map((i) => i.id), [1, 2, 3]);
+      expect(state.nextCursor, 'cursor-b');
+
+      // A full cycle has now been served: this page is all repeats.
+      await container.read(homeFeedProvider.notifier).loadMore();
+      state = container.read(homeFeedProvider).value!;
+      expect(state.items.map((i) => i.id), [1, 2, 3]);
+      expect(state.nextCursor, isNull);
+      expect(state.loadMoreFailed, isFalse);
+    },
+  );
+
+  test(
+    'loadMore() failure keeps the loaded items, sets loadMoreFailed and '
+    'blocks further automatic loads until the user retries',
+    () async {
+      // No 'cursor-a' page: the fake throws StateError for it.
+      final fake = _FakeFeedRepository({
+        null: FeedPage(items: [_post(1)], nextCursor: 'cursor-a'),
+      });
+      final container = ProviderContainer(
+        overrides: [feedRepositoryProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+      await container.read(homeFeedProvider.future);
+
+      await expectLater(
+        container.read(homeFeedProvider.notifier).loadMore(),
+        throwsA(isA<StateError>()),
+      );
+
+      var state = container.read(homeFeedProvider).value!;
+      expect(state.items.map((i) => i.id), [1]);
+      expect(state.isLoadingMore, isFalse);
+      expect(state.loadMoreFailed, isTrue);
+      expect(state.nextCursor, 'cursor-a');
+      expect(fake.callCount, 2);
+
+      // Scrolling again while the failure is marked does not hit the
+      // repository a third time (no request loop).
+      await container.read(homeFeedProvider.notifier).loadMore();
+      expect(fake.callCount, 2);
+      state = container.read(homeFeedProvider).value!;
+      expect(state.loadMoreFailed, isTrue);
+    },
+  );
 }

@@ -180,19 +180,25 @@ void main() {
       expect(page.nextCursor, isNull);
     });
 
-    test('an unknown result_type throws FormatException', () async {
+    test('an unknown result_type is skipped, not fatal', () async {
       adapter.onGet(
         '/api/v1/search/',
         (server) => server.reply(200, {
           'items': [
-            {...productJson, 'result_type': 'post'},
+            businessJson,
+            {...productJson, 'result_type': 'post', 'id': 900},
+            productJson,
           ],
           'next_cursor': null,
         }),
         queryParameters: {},
       );
 
-      expect(() => repository.search(), throwsFormatException);
+      final page = await repository.search();
+
+      // The unknown result is dropped; the rest of the page still parses.
+      expect(page.items.map((r) => r.resultType), ['business', 'product']);
+      expect(page.items.map((r) => r.id), [7, 55]);
     });
 
     test('a genuine 500 propagates as ServerFailure', () async {
