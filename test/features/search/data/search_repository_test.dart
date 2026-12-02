@@ -50,6 +50,34 @@ void main() {
     'updated_at': '2026-09-01T10:00:00Z',
   };
 
+  const postJson = {
+    'result_type': 'post',
+    'id': 900,
+    'business': 7,
+    'caption': 'New cotton drop',
+    'image': 'https://cdn.example.com/posts/900.png',
+    'likes_count': 3,
+    'comments_count': 1,
+    'shares_count': 0,
+    'is_liked': true,
+    'is_saved': false,
+    'is_featured': true,
+    'created_at': '2026-09-01T10:00:00Z',
+    'updated_at': '2026-09-01T10:00:00Z',
+  };
+
+  const reelJson = {
+    'result_type': 'reel',
+    'id': 901,
+    'business': 7,
+    'caption': 'Factory tour',
+    'video': 'https://cdn.example.com/reels/901.mp4',
+    'thumbnail': 'https://cdn.example.com/reels/901_thumb.png',
+    'duration_seconds': 12,
+    'created_at': '2026-09-01T09:00:00Z',
+    'updated_at': '2026-09-01T09:00:00Z',
+  };
+
   setUp(() {
     dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
     adapter = DioAdapter(dio: dio);
@@ -186,7 +214,7 @@ void main() {
         (server) => server.reply(200, {
           'items': [
             businessJson,
-            {...productJson, 'result_type': 'post', 'id': 900},
+            {...productJson, 'result_type': 'story', 'id': 900},
             productJson,
           ],
           'next_cursor': null,
@@ -200,6 +228,41 @@ void main() {
       expect(page.items.map((r) => r.resultType), ['business', 'product']);
       expect(page.items.map((r) => r.id), [7, 55]);
     });
+
+    test(
+      'post and reel results are parsed through the public content DTOs, '
+      'in the order the server sent them',
+      () async {
+        adapter.onGet(
+          '/api/v1/search/',
+          (server) => server.reply(200, {
+            'items': [postJson, reelJson],
+            'next_cursor': null,
+          }),
+          queryParameters: {'q': 'fabric'},
+        );
+
+        final page = await repository.search(q: 'fabric');
+
+        expect(page.items.map((r) => r.resultType), ['post', 'reel']);
+        expect(page.items[0], isA<PostSearchResult>());
+        final post = (page.items[0] as PostSearchResult).post;
+        expect(post.id, 900);
+        expect(post.businessId, 7);
+        expect(post.caption, 'New cotton drop');
+        expect(post.imageUrl, 'https://cdn.example.com/posts/900.png');
+        expect(post.isFeatured, isTrue);
+
+        expect(page.items[1], isA<ReelSearchResult>());
+        final reel = (page.items[1] as ReelSearchResult).reel;
+        expect(reel.id, 901);
+        expect(reel.businessId, 7);
+        expect(
+          reel.thumbnailUrl,
+          'https://cdn.example.com/reels/901_thumb.png',
+        );
+      },
+    );
 
     test('a genuine 500 propagates as ServerFailure', () async {
       adapter.onGet(

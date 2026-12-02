@@ -124,13 +124,16 @@ class HomeFeedNotifier extends AsyncNotifier<FeedState> {
   /// Appends the next page using the current `nextCursor`. No-op if
   /// there is nothing more to fetch, a load is already in flight, or
   /// the previous attempt failed (the screen's Retry clears that).
-  Future<void> loadMore() async {
+  /// [retry] is true only for the user's Retry tap: it goes through even
+  /// while the last attempt is marked failed (that is what clears the
+  /// mark). Automatic loads from scrolling never pass it.
+  Future<void> loadMore({bool retry = false}) async {
     final current = state.value;
 
     if (current == null ||
         current.nextCursor == null ||
         current.isLoadingMore ||
-        current.loadMoreFailed) {
+        (current.loadMoreFailed && !retry)) {
       return;
     }
 

@@ -114,6 +114,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
+  /// The Retry row's tap: like [_loadMoreQuietly], but allowed through
+  /// while the last page is marked failed (that is what clears the mark).
+  void _retryLoadMoreQuietly() {
+    unawaited(
+      ref
+          .read(searchProvider.notifier)
+          .loadMore(retry: true)
+          .catchError((Object _) {}),
+    );
+  }
+
   void _runSearch() {
     final q = _searchController.text.trim();
     ref
@@ -183,7 +194,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               AsyncData(value: final state) => _SearchResultsList(
                 state: state,
                 scrollController: _scrollController,
-                onRetryMore: _loadMoreQuietly,
+                onRetryMore: _retryLoadMoreQuietly,
               ),
               AsyncError() => ErrorStateWidget(
                 message: l10n.searchLoadFailed,
@@ -369,6 +380,14 @@ class _SearchListItem extends StatelessWidget {
             ProductSearchResult(:final product) => context.pushNamed(
               RouteNames.productDetail,
               pathParameters: {RouteNames.idParam: product.id.toString()},
+            ),
+            PostSearchResult(:final post) => context.pushNamed(
+              RouteNames.postDetail,
+              pathParameters: {RouteNames.idParam: post.id.toString()},
+            ),
+            ReelSearchResult(:final reel) => context.pushNamed(
+              RouteNames.reelDetail,
+              pathParameters: {RouteNames.idParam: reel.id.toString()},
             ),
           },
     );

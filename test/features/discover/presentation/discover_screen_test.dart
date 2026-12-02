@@ -289,6 +289,66 @@ void main() {
         expect(find.byKey(const ValueKey<String>('discover-post-99'), skipOffstage: false), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'a failed next page shows a Retry row instead of throwing, keeps the '
+      'items already loaded, and Retry loads it once the backend recovers',
+      (tester) async {
+        _useTallSurface(tester);
+
+        final page1Items = List.generate(30, (i) => _post(i + 1));
+        // No 'cursor-a' page yet: the fake throws StateError for it, so
+        // the scroll below makes loadMore() fail.
+        final fake = _FakeDiscoverRepository(
+          pages: {
+            null: FeedPage(items: page1Items, nextCursor: 'cursor-a'),
+          },
+        );
+
+        await tester.pumpWidget(_wrap(fake));
+        await tester.pumpAndSettle();
+
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, -4000),
+          3000,
+        );
+        await tester.pumpAndSettle();
+
+        // The failure is quiet: the grid still shows its tiles and a
+        // Retry row, and nothing was thrown out of the scroll listener.
+        final retryRow = find.byKey(
+          const Key('discoverScreen_retryMore'),
+          skipOffstage: false,
+        );
+        expect(retryRow, findsOneWidget);
+        // The grid is lazy: after scrolling to the bottom the first tile is
+        // no longer built, so the tile that proves the loaded page survived
+        // the failure is the last one (still on screen here).
+        expect(
+          find.byKey(const ValueKey<String>('discover-post-30'), skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(fake.cursorsRequested, [null, 'cursor-a']);
+
+        // "Fix the backend", then tap Retry.
+        fake.pages['cursor-a'] = FeedPage(items: [_post(99)], nextCursor: null);
+        await tester.ensureVisible(retryRow);
+        await tester.pumpAndSettle();
+        await tester.tap(retryRow);
+        await tester.pumpAndSettle();
+
+        expect(fake.cursorsRequested, [null, 'cursor-a', 'cursor-a']);
+        expect(
+          find.byKey(const ValueKey<String>('discover-post-99'), skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('discoverScreen_retryMore'), skipOffstage: false),
+          findsNothing,
+        );
+      },
+    );
   });
 
   group('pull to refresh', () {

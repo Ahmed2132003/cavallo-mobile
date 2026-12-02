@@ -135,5 +135,91 @@ void main() {
       expect(state.items.map((i) => i.id), [9]);
       expect(fake.cursorsRequested, [null, null]);
     });
+
+    test(
+      'loadMore() drops the items the backend serves again after wrapping '
+      'around, and stops once a page adds nothing new',
+      () async {
+        final fake = _FakeDiscoverRepository(
+          pages: {
+            null: FeedPage(items: [_post(1), _post(2)], nextCursor: 'cursor-a'),
+            'cursor-a': FeedPage(
+              items: [_post(2), _post(3)],
+              nextCursor: 'cursor-b',
+            ),
+            'cursor-b': FeedPage(
+              items: [_post(1), _post(2)],
+              nextCursor: 'cursor-c',
+            ),
+          },
+        );
+        final container = ProviderContainer(
+          overrides: [discoverRepositoryProvider.overrideWithValue(fake)],
+        );
+        addTearDown(container.dispose);
+        await container.read(discoverFeedProvider.future);
+
+        await container.read(discoverFeedProvider.notifier).loadMore();
+        var state = container.read(discoverFeedProvider).value!;
+        expect(state.items.map((i) => i.id), [1, 2, 3]);
+        expect(state.nextCursor, 'cursor-b');
+
+        // A full cycle has now been served: this page is all repeats.
+        await container.read(discoverFeedProvider.notifier).loadMore();
+        state = container.read(discoverFeedProvider).value!;
+        expect(state.items.map((i) => i.id), [1, 2, 3]);
+        expect(state.nextCursor, isNull);
+        expect(state.loadMoreFailed, isFalse);
+      },
+    );
+
+    test(
+      'a failed loadMore() keeps the loaded items, flags loadMoreFailed and '
+      'does not retry on its own',
+      () async {
+        // No 'cursor-a' page: the fake throws StateError for it.
+        final fake = _FakeDiscoverRepository(
+          pages: {
+            null: FeedPage(items: [_post(1)], nextCursor: 'cursor-a'),
+          },
+        );
+        final container = ProviderContainer(
+          overrides: [discoverRepositoryProvider.overrideWithValue(fake)],
+        );
+        addTearDown(container.dispose);
+        await container.read(discoverFeedProvider.future);
+
+        await expectLater(
+          container.read(discoverFeedProvider.notifier).loadMore(),
+          throwsA(isA<StateError>()),
+        );
+
+        var state = container.read(discoverFeedProvider).value!;
+        expect(state.items.map((i) => i.id), [1]);
+        expect(state.isLoadingMore, isFalse);
+        expect(state.loadMoreFailed, isTrue);
+        expect(state.nextCursor, 'cursor-a');
+        expect(fake.cursorsRequested, [null, 'cursor-a']);
+
+        // Scrolling again while the failure is marked does not hit the
+        // repository a third time (no request loop).
+        await container.read(discoverFeedProvider.notifier).loadMore();
+        expect(fake.cursorsRequested, [null, 'cursor-a']);
+        state = container.read(discoverFeedProvider).value!;
+        expect(state.loadMoreFailed, isTrue);
+
+        // The user's Retry (retry: true) goes through the failed mark and
+        // loads the page once the backend has recovered.
+        fake.pages['cursor-a'] = FeedPage(items: [_post(2)], nextCursor: null);
+        await container
+            .read(discoverFeedProvider.notifier)
+            .loadMore(retry: true);
+        expect(fake.cursorsRequested, [null, 'cursor-a', 'cursor-a']);
+        state = container.read(discoverFeedProvider).value!;
+        expect(state.items.map((i) => i.id), [1, 2]);
+        expect(state.loadMoreFailed, isFalse);
+        expect(state.nextCursor, isNull);
+      },
+    );
   });
 }

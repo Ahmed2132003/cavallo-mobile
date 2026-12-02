@@ -100,18 +100,24 @@ void main() {
       },
     );
 
-    test('an unknown content_type throws FormatException', () async {
+    test('an unknown content_type is skipped, not fatal', () async {
       adapter.onGet(
         '/api/v1/feed/discover/',
         (server) => server.reply(200, {
           'items': [
             {...postJson, 'content_type': 'story'},
+            reelJson,
           ],
           'next_cursor': null,
         }),
       );
 
-      expect(() => repository.fetchDiscoverFeed(), throwsFormatException);
+      final page = await repository.fetchDiscoverFeed();
+
+      // The unknown row is dropped; the rest of the page still parses.
+      expect(page.items, hasLength(1));
+      expect(page.items.single, isA<ReelFeedItem>());
+      expect(page.items.single.id, 77);
     });
 
     test('a genuine 500 propagates as ServerFailure', () async {

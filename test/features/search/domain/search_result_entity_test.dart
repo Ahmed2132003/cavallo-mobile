@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:social_commerce_app/features/business_profile/domain/business_profile_entity.dart';
+import 'package:social_commerce_app/features/content/domain/public_post_entity.dart';
+import 'package:social_commerce_app/features/content/domain/public_reel_entity.dart';
 import 'package:social_commerce_app/features/products/domain/product_entity.dart';
 import 'package:social_commerce_app/features/search/domain/search_result_entity.dart';
 
@@ -21,6 +23,12 @@ Product _product({int id = 1}) => Product(
   price: '100.00',
   currency: Currency.egp,
 );
+
+PublicPost _post({int id = 1}) =>
+    PublicPost(id: id, businessId: 1, caption: 'Test post');
+
+PublicReel _reel({int id = 1}) =>
+    PublicReel(id: id, businessId: 1, caption: 'Test reel');
 
 void main() {
   group('SearchResult', () {
@@ -45,6 +53,20 @@ void main() {
 
       expect(a, equals(b));
       expect(a, isNot(equals(c)));
+    });
+
+    test('PostSearchResult exposes resultType and id from its post', () {
+      final result = PostSearchResult(_post(id: 11));
+
+      expect(result.resultType, 'post');
+      expect(result.id, 11);
+    });
+
+    test('ReelSearchResult exposes resultType and id from its reel', () {
+      final result = ReelSearchResult(_reel(id: 12));
+
+      expect(result.resultType, 'reel');
+      expect(result.id, 12);
     });
   });
 }

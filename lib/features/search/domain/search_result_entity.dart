@@ -3,7 +3,7 @@
 /// [Product] results from `GET /api/v1/search/` (Part P-064) in the
 /// SAME order the backend returns them in.
 ///
-/// `sealed`, two variants, wrapping the full, already-existing entity
+/// `sealed`, four variants, wrapping the full, already-existing entity
 /// — the exact same design choice already used for [ContentItem]
 /// (`content/domain/content_item_entity.dart`, Part P-044) and
 /// [FeedItem] (`feed/domain/feed_item_entity.dart`, Part P-061), for
@@ -12,6 +12,8 @@
 library;
 
 import 'package:social_commerce_app/features/business_profile/domain/business_profile_entity.dart';
+import 'package:social_commerce_app/features/content/domain/public_post_entity.dart';
+import 'package:social_commerce_app/features/content/domain/public_reel_entity.dart';
 import 'package:social_commerce_app/features/products/domain/product_entity.dart';
 
 sealed class SearchResult {
@@ -68,4 +70,53 @@ class ProductSearchResult extends SearchResult {
 
   @override
   String toString() => 'ProductSearchResult($product)';
+}
+
+/// A published post that matched the query (the backend's `post`
+/// result type). Wraps the same [PublicPost] the feed already uses, so
+/// the row needs no new content parsing.
+class PostSearchResult extends SearchResult {
+  const PostSearchResult(this.post);
+
+  final PublicPost post;
+
+  @override
+  String get resultType => 'post';
+  @override
+  int get id => post.id;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PostSearchResult && other.post == post);
+
+  @override
+  int get hashCode => post.hashCode;
+
+  @override
+  String toString() => 'PostSearchResult($post)';
+}
+
+/// A published reel that matched the query (the backend's `reel`
+/// result type). Wraps the same [PublicReel] the feed already uses.
+class ReelSearchResult extends SearchResult {
+  const ReelSearchResult(this.reel);
+
+  final PublicReel reel;
+
+  @override
+  String get resultType => 'reel';
+  @override
+  int get id => reel.id;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReelSearchResult && other.reel == reel);
+
+  @override
+  int get hashCode => reel.hashCode;
+
+  @override
+  String toString() => 'ReelSearchResult($reel)';
 }

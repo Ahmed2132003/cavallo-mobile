@@ -99,23 +99,26 @@ class DiscoverRepositoryImpl implements DiscoverRepository {
     final data = response.data!;
     final rawItems = data['items'] as List<dynamic>;
 
-    final items =
-        rawItems.map((raw) {
-          final json = raw as Map<String, dynamic>;
-          final contentType = json['content_type'] as String;
-          return switch (contentType) {
-            'post' => PostFeedItem(
-              PostPublicResponseDto.fromJson(json).toEntity(),
-            ),
-            'reel' => ReelFeedItem(
-              ReelPublicResponseDto.fromJson(json).toEntity(),
-            ),
-            _ =>
-              throw FormatException(
-                'Unknown feed content_type: "$contentType"',
-              ),
-          };
-        }).toList();
+    // A `content_type` this build does not know is SKIPPED, never
+    // fatal: one unknown row must not blank the whole Discover page.
+    // Same contract `FeedRepositoryImpl` already gives the Home feed.
+    final items = <FeedItem>[];
+    for (final raw in rawItems) {
+      final json = raw as Map<String, dynamic>;
+      final contentType = json['content_type'] as String;
+      final FeedItem? item = switch (contentType) {
+        'post' => PostFeedItem(
+          PostPublicResponseDto.fromJson(json).toEntity(),
+        ),
+        'reel' => ReelFeedItem(
+          ReelPublicResponseDto.fromJson(json).toEntity(),
+        ),
+        _ => null,
+      };
+      if (item != null) {
+        items.add(item);
+      }
+    }
 
     return FeedPage(items: items, nextCursor: data['next_cursor'] as String?);
   }

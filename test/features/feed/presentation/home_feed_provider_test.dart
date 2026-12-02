@@ -174,6 +174,16 @@ void main() {
       expect(fake.callCount, 2);
       state = container.read(homeFeedProvider).value!;
       expect(state.loadMoreFailed, isTrue);
+
+      // The user's Retry (retry: true) goes through the failed mark and
+      // loads the page once the backend has recovered.
+      fake.pages['cursor-a'] = FeedPage(items: [_post(2)], nextCursor: null);
+      await container.read(homeFeedProvider.notifier).loadMore(retry: true);
+      expect(fake.callCount, 3);
+      state = container.read(homeFeedProvider).value!;
+      expect(state.items.map((i) => i.id), [1, 2]);
+      expect(state.loadMoreFailed, isFalse);
+      expect(state.nextCursor, isNull);
     },
   );
 }

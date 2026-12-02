@@ -194,7 +194,7 @@ class _FeedBody extends ConsumerWidget {
       unawaited(
         ref
             .read(homeFeedProvider.notifier)
-            .loadMore()
+            .loadMore(retry: true)
             .catchError((Object _) {}),
       );
     }
