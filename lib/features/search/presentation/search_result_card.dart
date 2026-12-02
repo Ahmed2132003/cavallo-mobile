@@ -1,5 +1,5 @@
 /// Part P-065 STEP 4 scope: [SearchResultCard] - renders one row of the
-/// Search results list, dispatching on [SearchResult]'s two variants
+/// Search results list, dispatching on [SearchResult]'s four variants
 /// (STEP 1). [onTap] is a plain [VoidCallback], not a `context.pushNamed`
 /// call made internally - same convention `PostCard`/`ReelCard`
 /// (Part P-045) already use, and for the same reason: it keeps this
@@ -31,6 +31,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/formatters.dart';
 import '../../../core/l10n/l10n_context.dart';
@@ -40,6 +41,7 @@ import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/featured_badge.dart';
 import '../../../core/widgets/grid_tile_media.dart';
 import '../../business_profile/domain/business_profile_entity.dart';
+import '../../business_profile/presentation/business_profile_public_provider.dart';
 import '../../products/domain/product_entity.dart';
 import '../../products/presentation/product_price_framing.dart';
 import '../domain/search_result_entity.dart';
@@ -63,6 +65,22 @@ class SearchResultCard extends StatelessWidget {
       ),
       ProductSearchResult(:final product) => _ProductResultRow(
         product: product,
+        onTap: onTap,
+      ),
+      PostSearchResult(:final post) => _ContentResultRow(
+        imageUrl: post.imageUrl,
+        caption: post.caption,
+        businessId: post.businessId,
+        isFeatured: post.isFeatured,
+        isReel: false,
+        onTap: onTap,
+      ),
+      ReelSearchResult(:final reel) => _ContentResultRow(
+        imageUrl: reel.thumbnailUrl,
+        caption: reel.caption,
+        businessId: reel.businessId,
+        isFeatured: reel.isFeatured,
+        isReel: true,
         onTap: onTap,
       ),
     };
@@ -268,6 +286,117 @@ class _ProductResultRow extends StatelessWidget {
                   currency: product.currency,
                   compact: true,
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A post or reel result: thumbnail, caption, and the "Post by" /
+/// "Reel by" line the feed cards already use (no new strings, so no
+/// ARB regeneration). The business name is resolved per row
+/// through `businessProfilePublicProvider`, exactly as the feed rows
+/// do; while it loads, the caption (when there is one) still shows.
+class _ContentResultRow extends ConsumerWidget {
+  const _ContentResultRow({
+    required this.imageUrl,
+    required this.caption,
+    required this.businessId,
+    required this.isFeatured,
+    required this.isReel,
+    required this.onTap,
+  });
+
+  final String? imageUrl;
+  final String caption;
+  final int businessId;
+  final bool isFeatured;
+  final bool isReel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final l10n = context.l10n;
+    final profileAsync = ref.watch(
+      businessProfilePublicProvider(businessId),
+    );
+    final String businessName = switch (profileAsync) {
+      AsyncData(value: final profile) =>
+        profile?.businessName ?? l10n.businessUnknownName,
+      _ => '',
+    };
+
+    final String typeLine =
+        isReel
+            ? l10n.feedReelMediaLabel(
+              businessName.isEmpty ? l10n.businessUnknownName : businessName,
+            )
+            : l10n.feedPostMediaLabel(
+              businessName.isEmpty ? l10n.businessUnknownName : businessName,
+            );
+
+    final String trimmedCaption = caption.trim();
+    final String title = trimmedCaption.isEmpty ? typeLine : trimmedCaption;
+
+    return _ResultRowFrame(
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 64,
+            height: 64,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: GridTileMedia(
+                imageUrl: imageUrl,
+                badge:
+                    isReel ? GridTileBadge.video : GridTileBadge.none,
+                semanticLabel: typeLine,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    // Same display-only badge the other rows use; it
+                    // reflects the OWNING BUSINESS's Featured state.
+                    if (isFeatured) ...<Widget>[
+                      const SizedBox(width: 6),
+                      const FeaturedBadge(),
+                    ],
+                  ],
+                ),
+                if (trimmedCaption.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    typeLine,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: context.appColors.textSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),

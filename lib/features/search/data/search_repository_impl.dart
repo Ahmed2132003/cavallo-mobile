@@ -46,11 +46,14 @@
 /// three call sites drop their private copy), but out of THIS part's
 /// scope to do unasked.
 ///
-/// ### Unknown result types are skipped, not fatal
+/// ### Post and reel results, and unknown types
 ///
-/// `result_type` is dispatched item by item. A value this build does
-/// not know (the backend is adding posts and reels to search results)
-/// is dropped instead of throwing, so an older build keeps working
+/// `result_type` is dispatched item by item. `post` and `reel` items
+/// carry the same flat, public shapes the feed already parses, so they
+/// go through `PostPublicResponseDto`/`ReelPublicResponseDto`
+/// unchanged — no envelope, and `is_liked`/`is_saved` resolve exactly
+/// as they do in the feed. A value this build does not know is still
+/// dropped instead of throwing, so an older build keeps working
 /// against a newer backend instead of failing the whole page.
 library;
 
@@ -60,6 +63,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 import '../../business_profile/data/dtos/business_profile_response_dto.dart';
 import '../../business_profile/domain/business_profile_entity.dart';
+import '../../content/data/dtos/post_public_response_dto.dart';
+import '../../content/data/dtos/reel_public_response_dto.dart';
 import '../../products/data/dtos/product_response_dto.dart';
 import '../domain/search_filters.dart';
 import '../domain/search_page_entity.dart';
@@ -160,6 +165,12 @@ class SearchRepositoryImpl implements SearchRepository {
         ),
         'product' => ProductSearchResult(
           ProductResponseDto.fromJson(json).toEntity(),
+        ),
+        'post' => PostSearchResult(
+          PostPublicResponseDto.fromJson(json).toEntity(),
+        ),
+        'reel' => ReelSearchResult(
+          ReelPublicResponseDto.fromJson(json).toEntity(),
         ),
         _ => null,
       };

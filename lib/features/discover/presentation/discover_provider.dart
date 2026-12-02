@@ -28,10 +28,20 @@
 /// and rethrows -- same `autoDispose` + disabled-retry reasoning),
 /// swapped only to call `DiscoverRepository.fetchDiscoverFeed` instead
 /// of `FeedRepository.fetchHomeFeed`.
+///
+/// ### Wrap-around (never-dry Discover)
+///
+/// Discover now serves the same ranking tiers Home does (minus the
+/// followed and own content), and it never runs dry either: a page near
+/// the end wraps around to the top, so it can repeat what is already on
+/// screen. [DiscoverFeedNotifier.loadMore] therefore drops items already
+/// loaded and stops once a page adds nothing new, exactly as
+/// `HomeFeedNotifier.loadMore` does — one contract, two feeds.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feed/domain/feed_item_entity.dart';
 import '../../feed/presentation/home_feed_provider.dart' show FeedState;
 import '../data/discover_repository.dart';
 import '../domain/active_story_group_entity.dart';
@@ -61,36 +71,65 @@ class DiscoverFeedNotifier extends AsyncNotifier<FeedState> {
   }
 
   /// Appends the next page using the current `nextCursor` -- identical
-  /// contract to `HomeFeedNotifier.loadMore()`, including its failure
-  /// behavior (already-loaded items are kept on a failed load-more).
-  Future<void> loadMore() async {
+  /// contract to `HomeFeedNotifier.loadMore()`: no-op while a load is in
+  /// flight, once `nextCursor` is `null`, or while the last attempt is
+  /// still marked failed (the Retry row clears that). Repeats the
+  /// backend's wrap-around serves are dropped, and a page that adds
+  /// nothing new ends the list instead of growing forever.
+  /// [retry] is true only for the user's Retry tap: it goes through even
+  /// while the last attempt is marked failed (that is what clears the
+  /// mark). Automatic loads from scrolling never pass it.
+  Future<void> loadMore({bool retry = false}) async {
     final current = state.value;
 
     if (current == null ||
         current.nextCursor == null ||
-        current.isLoadingMore) {
+        current.isLoadingMore ||
+        (current.loadMoreFailed && !retry)) {
       return;
     }
 
-    state = AsyncData(current.copyWith(isLoadingMore: true));
+    state = AsyncData(
+      current.copyWith(isLoadingMore: true, loadMoreFailed: false),
+    );
 
     try {
       final page = await ref
           .read(discoverRepositoryProvider)
           .fetchDiscoverFeed(cursor: current.nextCursor);
+      if (!ref.mounted) return;
+
+      final seen = <String>{
+        for (final item in current.items) _feedKey(item),
+      };
+      final fresh = <FeedItem>[];
+      for (final item in page.items) {
+        if (seen.add(_feedKey(item))) {
+          fresh.add(item);
+        }
+      }
+
       state = AsyncData(
         current.copyWith(
-          items: [...current.items, ...page.items],
+          items: [...current.items, ...fresh],
           nextCursor: page.nextCursor,
           isLoadingMore: false,
-          clearNextCursor: page.nextCursor == null,
+          loadMoreFailed: false,
+          clearNextCursor: page.nextCursor == null || fresh.isEmpty,
         ),
       );
     } catch (_) {
-      state = AsyncData(current.copyWith(isLoadingMore: false));
+      if (!ref.mounted) return;
+      state = AsyncData(
+        current.copyWith(isLoadingMore: false, loadMoreFailed: true),
+      );
       rethrow;
     }
   }
+
+  /// Identity of one Discover row, used to drop the repeats the
+  /// backend's wrap-around serves once a user has scrolled a cycle.
+  static String _feedKey(FeedItem item) => '${item.contentType}:${item.id}';
 }
 
 /// Exposes [DiscoverFeedNotifier] to the rest of the app. `autoDispose`

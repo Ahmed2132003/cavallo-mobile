@@ -37,6 +37,8 @@
 /// No provider, repository, route or callback changed.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,8 +90,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   /// Identical 80%-of-scrollable-extent threshold as `HomeFeedScreen`
-  /// (Part P-061) - see that screen's own docstring for why
-  /// `loadMore()` itself needs no separate in-flight guard here.
+  /// (Part P-061). `loadMore()` itself is the source of truth for "is
+  /// there more to load", "is a load already running" and "did the last
+  /// attempt fail".
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
@@ -97,8 +100,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
     final threshold = position.maxScrollExtent * 0.8;
     if (position.pixels >= threshold) {
-      ref.read(discoverFeedProvider.notifier).loadMore();
+      _loadMoreQuietly();
     }
+  }
+
+  /// A scroll callback cannot react to a failed page, so the error is
+  /// swallowed here: the provider records it in `loadMoreFailed` and the
+  /// grid's footer shows a Retry row. Without this catch a failed page
+  /// surfaced as an uncaught async error on every scroll tick.
+  void _loadMoreQuietly() {
+    unawaited(
+      ref
+          .read(discoverFeedProvider.notifier)
+          .loadMore()
+          .catchError((Object _) {}),
+    );
   }
 
   @override
@@ -140,6 +156,18 @@ class _DiscoverBody extends ConsumerWidget {
     Future<void> handleRefresh() => _handleRefresh(ref);
     final l10n = context.l10n;
 
+    // A failed next page must not become an unhandled async error: the
+    // provider records it in `loadMoreFailed` and the footer below shows
+    // a Retry row instead.
+    void loadMoreQuietly() {
+      unawaited(
+        ref
+            .read(discoverFeedProvider.notifier)
+            .loadMore(retry: true)
+            .catchError((Object _) {}),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: handleRefresh,
       child: CustomScrollView(
@@ -177,6 +205,10 @@ class _DiscoverBody extends ConsumerWidget {
                       const AppShimmerBox(borderRadius: 0),
                   childCount: 3,
                 ),
+              ),
+            if (state.loadMoreFailed)
+              SliverToBoxAdapter(
+                child: _DiscoverLoadMoreFooter(onRetry: loadMoreQuietly),
               ),
           ],
         ],
@@ -253,6 +285,38 @@ class _DiscoverTile extends ConsumerWidget {
                 ],
               )
               : tile,
+    );
+  }
+}
+
+/// Bottom-of-list row shown when the next page failed. The grid keeps
+/// everything it already has, stops loading by itself, and waits for
+/// this Retry (or a pull-to-refresh) instead of looping on the error.
+class _DiscoverLoadMoreFooter extends StatelessWidget {
+  const _DiscoverLoadMoreFooter({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.feedLoadFailed,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          TextButton(
+            key: const Key('discoverScreen_retryMore'),
+            onPressed: onRetry,
+            child: Text(l10n.commonRetry),
+          ),
+        ],
+      ),
     );
   }
 }
