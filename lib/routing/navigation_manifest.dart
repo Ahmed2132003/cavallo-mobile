@@ -549,6 +549,20 @@ const List<NavDestination> kNavigationManifest = [
     },
   ),
 
+  NavDestination(
+    id: RouteNames.subscriptionCheckout,
+    routeName: RouteNames.subscriptionCheckout,
+    allowedFor: _businessOnly,
+    entries: {
+      NavAudience.business: [
+        NavEntry(
+          NavEntryKind.inContextLink,
+          'Subscribe button on the Subscription plans screen (pushed on top)',
+        ),
+      ],
+    },
+  ),
+
   // --- Staff only ---------------------------------------------------------
   NavDestination(
     id: RouteNames.moderationReview,
@@ -612,6 +626,38 @@ const List<NavDestination> kNavigationManifest = [
     entries: {},
     authFlowReason:
         'Signed-out forgot-password step 3 (new password). Without flow state the redirect sends it back to /forgot-password; signed-in users go to /home.',
+  ),
+  NavDestination(
+    id: RouteNames.legalPrivacy,
+    routeName: RouteNames.legalPrivacy,
+    allowedFor: {},
+    entries: {},
+    authFlowReason:
+        'Policy page, open to signed-in and signed-out users. Linked from Settings and the plans screen.',
+  ),
+  NavDestination(
+    id: RouteNames.legalTerms,
+    routeName: RouteNames.legalTerms,
+    allowedFor: {},
+    entries: {},
+    authFlowReason:
+        'Policy page, open to signed-in and signed-out users. Linked from Settings and the plans screen.',
+  ),
+  NavDestination(
+    id: RouteNames.legalRefund,
+    routeName: RouteNames.legalRefund,
+    allowedFor: {},
+    entries: {},
+    authFlowReason:
+        'Policy page, open to signed-in and signed-out users. Linked from Settings and the plans screen.',
+  ),
+  NavDestination(
+    id: RouteNames.legalContact,
+    routeName: RouteNames.legalContact,
+    allowedFor: {},
+    entries: {},
+    authFlowReason:
+        'Policy page, open to signed-in and signed-out users. Linked from Settings and the plans screen.',
   ),
   NavDestination(
     id: RouteNames.businessOnboarding,

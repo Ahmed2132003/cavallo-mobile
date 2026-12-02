@@ -18,8 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileNameLabel => 'Display name';
 
   @override
-  String get editProfileNameTooLong =>
-      'Display name must be 80 characters or fewer.';
+  String get editProfileNameTooLong => 'Display name must be 80 characters or fewer.';
 
   @override
   String get editProfilePhotoSemantic => 'Profile photo. Tap to change.';
@@ -48,16 +47,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editProfilePhotoPickFailed =>
-      'Could not open the photo. Please try again.';
+  String get editProfilePhotoPickFailed => 'Could not open the photo. Please try again.';
 
   @override
-  String get editProfileAvatarRejected =>
-      'The server could not accept this photo. Try a different one.';
+  String get editProfileAvatarRejected => 'The server could not accept this photo. Try a different one.';
 
   @override
-  String get editProfileNameRejected =>
-      'The server could not accept this display name.';
+  String get editProfileNameRejected => 'The server could not accept this display name.';
 
   @override
   String get editProfileLoadingLabel => 'Loading your profile';
@@ -102,20 +98,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorNetwork =>
-      'No connection. Check your internet and try again.';
+  String get errorNetwork => 'No connection. Check your internet and try again.';
 
   @override
-  String get errorSecureConnection =>
-      'A secure connection to the server could not be established.';
+  String get errorSecureConnection => 'A secure connection to the server could not be established.';
 
   @override
-  String get errorServer =>
-      'Something went wrong on our end. Please try again later.';
+  String get errorServer => 'Something went wrong on our end. Please try again later.';
 
   @override
-  String get errorAuthentication =>
-      'We could not verify your identity. Please sign in again.';
+  String get errorAuthentication => 'We could not verify your identity. Please sign in again.';
 
   @override
   String get errorNotAuthorized => 'You are not allowed to do that.';
@@ -130,36 +122,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorBadRequest => 'That request could not be completed.';
 
   @override
-  String get errorValidation =>
-      'Some of the information you entered could not be accepted. Please check it and try again.';
+  String get errorValidation => 'Some of the information you entered could not be accepted. Please check it and try again.';
 
   @override
-  String get errorThrottled =>
-      'Too many attempts in a short time. Please wait a moment and try again.';
+  String get errorThrottled => 'Too many attempts in a short time. Please wait a moment and try again.';
 
   @override
-  String get errorConflict =>
-      'This item has already changed. Refresh and try again.';
+  String get errorConflict => 'This item has already changed. Refresh and try again.';
 
   @override
-  String get errorSubscriptionRequired =>
-      'Your subscription has ended. Renew your plan to continue.';
+  String get errorSubscriptionRequired => 'Your subscription has ended. Renew your plan to continue.';
 
   @override
-  String get errorStorageQuotaExceeded =>
-      'You have used all of your storage. Upgrade your plan or delete some files to continue.';
+  String get errorStorageQuotaExceeded => 'You have used all of your storage. Upgrade your plan or delete some files to continue.';
 
   @override
-  String get errorDowngradeBlockedUsage =>
-      'You are using more storage than this plan includes. Free up space before switching to it.';
+  String get errorDowngradeBlockedUsage => 'You are using more storage than this plan includes. Free up space before switching to it.';
 
   @override
-  String get errorDowngradeAlreadyPending =>
-      'A plan change is already scheduled for the end of your current period.';
+  String get errorDowngradeAlreadyPending => 'A plan change is already scheduled for the end of your current period.';
 
   @override
-  String get errorServiceUnavailable =>
-      'This service is not available right now. Please try again later.';
+  String get errorServiceUnavailable => 'This service is not available right now. Please try again later.';
 
   @override
   String get errorCancelled => 'The request was cancelled.';
@@ -184,21 +168,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String monthName(String month) {
-    String _temp0 = intl.Intl.selectLogic(month, {
-      'january': 'January',
-      'february': 'February',
-      'march': 'March',
-      'april': 'April',
-      'may': 'May',
-      'june': 'June',
-      'july': 'July',
-      'august': 'August',
-      'september': 'September',
-      'october': 'October',
-      'november': 'November',
-      'december': 'December',
-      'other': '$month',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      month,
+      {
+        'january': 'January',
+        'february': 'February',
+        'march': 'March',
+        'april': 'April',
+        'may': 'May',
+        'june': 'June',
+        'july': 'July',
+        'august': 'August',
+        'september': 'September',
+        'october': 'October',
+        'november': 'November',
+        'december': 'December',
+        'other': '$month',
+      },
+    );
     return '$_temp0';
   }
 
@@ -214,13 +201,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String currencyLabel(String currency) {
-    String _temp0 = intl.Intl.selectLogic(currency, {
-      'egp': 'EGP',
-      'sar': 'SAR',
-      'aed': 'AED',
-      'jod': 'JOD',
-      'other': '$currency',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      currency,
+      {
+        'egp': 'EGP',
+        'sar': 'SAR',
+        'aed': 'AED',
+        'jod': 'JOD',
+        'other': '$currency',
+      },
+    );
     return '$_temp0';
   }
 
@@ -284,20 +274,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authInvalidCredentials => 'Invalid email or password.';
 
   @override
-  String get authAutoLoginFailed =>
-      'Account created, but automatic sign-in failed. Please log in.';
+  String get authAutoLoginFailed => 'Account created, but automatic sign-in failed. Please log in.';
 
   @override
-  String get authFieldErrorEmail =>
-      'This email address cannot be used. Please check it or try another one.';
+  String get authFieldErrorEmail => 'This email address cannot be used. Please check it or try another one.';
 
   @override
-  String get authFieldErrorPassword =>
-      'This password cannot be used. Please choose a different one.';
+  String get authFieldErrorPassword => 'This password cannot be used. Please choose a different one.';
 
   @override
-  String get authFieldErrorPasswordConfirm =>
-      'The passwords you entered do not match.';
+  String get authFieldErrorPasswordConfirm => 'The passwords you entered do not match.';
 
   @override
   String get authFieldErrorAccountType => 'Please choose a valid account type.';
@@ -315,8 +301,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeErrorTitle => 'Page not found';
 
   @override
-  String get routeErrorMessage =>
-      'The page you are looking for does not exist or has moved.';
+  String get routeErrorMessage => 'The page you are looking for does not exist or has moved.';
 
   @override
   String get routeErrorGoHome => 'Back to home';
@@ -418,8 +403,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutAppName => 'Cavallo';
 
   @override
-  String get aboutDescription =>
-      'Cavallo is a social commerce app that connects traders and factories with customers. Share reels, posts and stories, discover products and businesses, and chat directly to get deals done, all in one place.';
+  String get aboutDescription => 'Cavallo is a social commerce app that connects traders and factories with customers. Share reels, posts and stories, discover products and businesses, and chat directly to get deals done, all in one place.';
 
   @override
   String get aboutDevelopedBy => 'Developed by Eng. Ahmed Ibrahim';
@@ -434,8 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubLogOutConfirmTitle => 'Log out?';
 
   @override
-  String get hubLogOutConfirmMessage =>
-      'You will need to sign in again to use your account.';
+  String get hubLogOutConfirmMessage => 'You will need to sign in again to use your account.';
 
   @override
   String get hubCancel => 'Cancel';
@@ -450,16 +433,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedTabProducts => 'Products';
 
   @override
-  String get savedEmptyPosts =>
-      'No saved posts yet. Tap the bookmark on a post to keep it here.';
+  String get savedEmptyPosts => 'No saved posts yet. Tap the bookmark on a post to keep it here.';
 
   @override
-  String get savedEmptyReels =>
-      'No saved reels yet. Tap the bookmark on a reel to keep it here.';
+  String get savedEmptyReels => 'No saved reels yet. Tap the bookmark on a reel to keep it here.';
 
   @override
-  String get savedEmptyProducts =>
-      'No saved products yet. Tap the bookmark on a product to keep it here.';
+  String get savedEmptyProducts => 'No saved products yet. Tap the bookmark on a product to keep it here.';
 
   @override
   String get savedUnsave => 'Remove from saved';
@@ -471,8 +451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedNoPreviewText => 'Saved item';
 
   @override
-  String get savedUnsaveFailed =>
-      'Couldn\'t remove it from saved. Please try again.';
+  String get savedUnsaveFailed => 'Couldn\'t remove it from saved. Please try again.';
 
   @override
   String get savedLoadMoreFailed => 'Couldn\'t load more saved items.';
@@ -589,8 +568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get feedEmptyMessage =>
-      'Your feed is empty right now.\nFollow some businesses, or check back soon.';
+  String get feedEmptyMessage => 'Your feed is empty right now.\nFollow some businesses, or check back soon.';
 
   @override
   String get feedLoadFailed => 'Could not load your feed.';
@@ -643,23 +621,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMessageButton => 'Message';
 
   @override
-  String get profileMessageStarted =>
-      'Conversation started. Open it from Messages.';
+  String get profileMessageStarted => 'Conversation started. Open it from Messages.';
 
   @override
-  String get profileMessageFailed =>
-      'Could not start the conversation. Please try again.';
+  String get profileMessageFailed => 'Could not start the conversation. Please try again.';
 
   @override
-  String get profileNotFound =>
-      'Business not found.\nIt may have been removed.';
+  String get profileNotFound => 'Business not found.\nIt may have been removed.';
 
   @override
   String get profileLoadFailed => 'Could not load this business profile.';
 
   @override
-  String get profileNoDescription =>
-      'This business hasn\'t added a description yet.';
+  String get profileNoDescription => 'This business hasn\'t added a description yet.';
 
   @override
   String profileLocation(String city, String country) {
@@ -685,12 +659,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReelsLoadFailed => 'Could not load this business\'s reels.';
 
   @override
-  String get profileProductsEmpty =>
-      'This business hasn\'t added any products yet.';
+  String get profileProductsEmpty => 'This business hasn\'t added any products yet.';
 
   @override
-  String get profileProductsLoadFailed =>
-      'Could not load this business\'s products.';
+  String get profileProductsLoadFailed => 'Could not load this business\'s products.';
 
   @override
   String get profileInfoType => 'Business type';
@@ -722,12 +694,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchIdlePrompt =>
-      'Search for traders, factories, and products.\nType a keyword or set a filter to get started.';
+  String get searchIdlePrompt => 'Search for traders, factories, and products.\nType a keyword or set a filter to get started.';
 
   @override
-  String get searchNoResults =>
-      'No results found. Try a different search or adjust your filters.';
+  String get searchNoResults => 'No results found. Try a different search or adjust your filters.';
 
   @override
   String get searchLoadFailed => 'Could not load search results.';
@@ -736,8 +706,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchResultsLoadingLabel => 'Loading results';
 
   @override
-  String get discoverEmpty =>
-      'Nothing to discover yet.\nCheck back soon for new businesses.';
+  String get discoverEmpty => 'Nothing to discover yet.\nCheck back soon for new businesses.';
 
   @override
   String get discoverLoadFailed => 'Could not load Discover right now.';
@@ -798,19 +767,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productPriceNote =>
-      'Approximate price, negotiable directly with the business. Message the business to confirm.';
+  String get productPriceNote => 'Approximate price, negotiable directly with the business. Message the business to confirm.';
 
   @override
-  String get productNotFoundMessage =>
-      'Product not found.\nIt may have been removed.';
+  String get productNotFoundMessage => 'Product not found.\nIt may have been removed.';
 
   @override
   String get productLoadFailed => 'Could not load this product.';
 
   @override
-  String get productNoDescription =>
-      'This business hasn\'t added a description yet.';
+  String get productNoDescription => 'This business hasn\'t added a description yet.';
 
   @override
   String get productVariantsTitle => 'Variants';
@@ -892,16 +858,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newChatSheetTitle => 'New chat';
 
   @override
-  String get newChatSheetSubtitle =>
-      'Start a conversation with a business you follow';
+  String get newChatSheetSubtitle => 'Start a conversation with a business you follow';
 
   @override
-  String get newChatSheetEmpty =>
-      'You are not following any business yet. Follow a business to start chatting with it.';
+  String get newChatSheetEmpty => 'You are not following any business yet. Follow a business to start chatting with it.';
 
   @override
-  String get newChatOpenFailed =>
-      'Could not open the conversation. Please try again.';
+  String get newChatOpenFailed => 'Could not open the conversation. Please try again.';
 
   @override
   String get chatTestDialogTitle => 'Start test conversation';
@@ -977,27 +940,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifPrefModerationTitle => 'Content review';
 
   @override
-  String get notifPrefModerationSubtitle =>
-      'When your content is approved or rejected.';
+  String get notifPrefModerationSubtitle => 'When your content is approved or rejected.';
 
   @override
   String get notifPrefSocialTitle => 'Social activity';
 
   @override
-  String get notifPrefSocialSubtitle =>
-      'New followers, comments, likes, shares and ratings.';
+  String get notifPrefSocialSubtitle => 'New followers, comments, likes, shares and ratings.';
 
   @override
-  String get notifPrefsSaveFailed =>
-      'Could not save your preference. Please try again.';
+  String get notifPrefsSaveFailed => 'Could not save your preference. Please try again.';
 
   @override
-  String get notifPrefsLoadFailed =>
-      'Could not load your notification settings.';
+  String get notifPrefsLoadFailed => 'Could not load your notification settings.';
 
   @override
-  String get notifPrefsSystemFooter =>
-      'Important system announcements are always delivered.';
+  String get notifPrefsSystemFooter => 'Important system announcements are always delivered.';
 
   @override
   String get consoleNavProducts => 'Products';
@@ -1038,8 +996,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleProductsCreate => 'Create New';
 
   @override
-  String get consoleProductsEmpty =>
-      'No products yet.\nTap \"Create New\" to add your first product.';
+  String get consoleProductsEmpty => 'No products yet.\nTap \"Create New\" to add your first product.';
 
   @override
   String get consoleProductsLoadFailed => 'Could not load your products.';
@@ -1088,8 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleContentNewReel => 'New Reel';
 
   @override
-  String get consoleContentEmpty =>
-      'No posts or reels yet.\nTap \"New Post\" or \"New Reel\" to share your first one.';
+  String get consoleContentEmpty => 'No posts or reels yet.\nTap \"New Post\" or \"New Reel\" to share your first one.';
 
   @override
   String get consoleContentLoadFailed => 'Could not load your content.';
@@ -1124,8 +1080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consoleStoriesCreate => 'Create Story';
 
   @override
-  String get consoleStoriesEmpty =>
-      'No stories yet.\nTap \"Create Story\" to share your first one.';
+  String get consoleStoriesEmpty => 'No stories yet.\nTap \"Create Story\" to share your first one.';
 
   @override
   String get consoleStoriesLoadFailed => 'Could not load your stories.';
@@ -1178,16 +1133,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moderationQueueTitle => 'Moderation queue';
 
   @override
-  String get moderationQueueEmpty =>
-      'The queue is clear.\nNothing is waiting for review.';
+  String get moderationQueueEmpty => 'The queue is clear.\nNothing is waiting for review.';
 
   @override
-  String get moderationNotAllowed =>
-      'Your account is not allowed to review content. If it should be, ask an admin to add it to the Moderator group.';
+  String get moderationNotAllowed => 'Your account is not allowed to review content. If it should be, ask an admin to add it to the Moderator group.';
 
   @override
-  String get moderationQueueLoadFailed =>
-      'Could not load the moderation queue.';
+  String get moderationQueueLoadFailed => 'Could not load the moderation queue.';
 
   @override
   String moderationSummaryPending(int count) {
@@ -1275,8 +1227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moderationDetailQueueItem => 'Queue item';
 
   @override
-  String get moderationWaitingNote =>
-      'Waiting time is as of the last queue refresh.';
+  String get moderationWaitingNote => 'Waiting time is as of the last queue refresh.';
 
   @override
   String get moderationReject => 'Reject';
@@ -1291,16 +1242,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moderationItemRejected => 'Item rejected';
 
   @override
-  String get moderationApproveFailed =>
-      'Could not approve this item. Please try again.';
+  String get moderationApproveFailed => 'Could not approve this item. Please try again.';
 
   @override
-  String get moderationRejectFailed =>
-      'Could not reject this item. Please try again.';
+  String get moderationRejectFailed => 'Could not reject this item. Please try again.';
 
   @override
-  String get moderationAlreadyHandled =>
-      'This item was already handled by someone else, or no longer exists. It has been removed from your queue.';
+  String get moderationAlreadyHandled => 'This item was already handled by someone else, or no longer exists. It has been removed from your queue.';
 
   @override
   String get moderationRejectTitle => 'Reject content';
@@ -1334,8 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsUtcNote =>
-      'Days are counted in UTC. Days without a recorded row are not drawn as zero.';
+  String get analyticsUtcNote => 'Days are counted in UTC. Days without a recorded row are not drawn as zero.';
 
   @override
   String get analyticsChartFollowersTitle => 'New followers by day';
@@ -1369,8 +1316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsRatingsHeading => 'Ratings';
 
   @override
-  String get analyticsRatingEmpty =>
-      'No rating has been recorded yet, so there is no rating trend to draw.';
+  String get analyticsRatingEmpty => 'No rating has been recorded yet, so there is no rating trend to draw.';
 
   @override
   String get analyticsChartRatingTitle => 'Average rating by day';
@@ -1387,8 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsRatingNote =>
-      'Each point is the average rating stored when that day was rolled up. Days before the first rating are not drawn.';
+  String get analyticsRatingNote => 'Each point is the average rating stored when that day was rolled up. Days before the first rating are not drawn.';
 
   @override
   String get analyticsCatalogHeading => 'Catalog size';
@@ -1446,8 +1391,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizFieldPhone => 'Phone number (optional)';
 
   @override
-  String get bizFieldPhoneInvalid =>
-      'Enter a valid phone number for the selected country.';
+  String get bizFieldPhoneInvalid => 'Enter a valid phone number for the selected country.';
 
   @override
   String get bizFieldDescription => 'Description (optional)';
@@ -1462,8 +1406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizProfileBackHome => 'Back to home';
 
   @override
-  String get bizProfileIncomplete =>
-      'You have not completed your business profile yet.';
+  String get bizProfileIncomplete => 'You have not completed your business profile yet.';
 
   @override
   String get bizProfileNoChanges => 'No changes to save.';
@@ -1478,12 +1421,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRemove => 'Remove';
 
   @override
-  String get contentPostNotFound =>
-      'Post not found.\nIt may have been removed.';
+  String get contentPostNotFound => 'Post not found.\nIt may have been removed.';
 
   @override
-  String get contentReelNotFound =>
-      'Reel not found.\nIt may have been removed.';
+  String get contentReelNotFound => 'Reel not found.\nIt may have been removed.';
 
   @override
   String get contentReelPlaybackSoon => 'Video playback — Coming soon';
@@ -1513,8 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postFormTitle => 'New post';
 
   @override
-  String get postFormReviewNote =>
-      'Your post will be reviewed before it becomes visible to customers.';
+  String get postFormReviewNote => 'Your post will be reviewed before it becomes visible to customers.';
 
   @override
   String get postFormSubmit => 'Post';
@@ -1523,8 +1463,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reelFormTitle => 'New reel';
 
   @override
-  String get reelFormReviewNote =>
-      'Your video is processed first, then reviewed before it becomes visible to customers. You\'ll see its status on your content list.';
+  String get reelFormReviewNote => 'Your video is processed first, then reviewed before it becomes visible to customers. You\'ll see its status on your content list.';
 
   @override
   String get reelFormSubmit => 'Post reel';
@@ -1647,8 +1586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationCityRequired => 'City is required.';
 
   @override
-  String get businessProfileLoadError =>
-      'Could not load your business profile.';
+  String get businessProfileLoadError => 'Could not load your business profile.';
 
   @override
   String get postLoadError => 'Could not load this post.';
@@ -1722,8 +1660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatVideoCannotPlay =>
-      'This video cannot be played here. Its format may not be supported on your device.';
+  String get chatVideoCannotPlay => 'This video cannot be played here. Its format may not be supported on your device.';
 
   @override
   String get chatVideoRetry => 'Try again';
@@ -1749,8 +1686,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatShareToConversation => 'Share to conversation';
 
   @override
-  String get chatSharePickerEmpty =>
-      'No conversations yet.\nStart one from the Messages tab first.';
+  String get chatSharePickerEmpty => 'No conversations yet.\nStart one from the Messages tab first.';
 
   @override
   String get chatSharePickerLoadError => 'Could not load your conversations.';
@@ -1780,8 +1716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reelPlayerError => 'Could not play this video.';
 
   @override
-  String get reelFormUploading =>
-      'Uploading your video... large videos can take a few minutes. Please keep this screen open.';
+  String get reelFormUploading => 'Uploading your video... large videos can take a few minutes. Please keep this screen open.';
 
   @override
   String get bizAvatarAdd => 'Add profile photo';
@@ -1799,12 +1734,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizAvatarRemoved => 'Profile photo removed.';
 
   @override
-  String get bizAvatarUploadFailed =>
-      'Could not update the photo. Please try again.';
+  String get bizAvatarUploadFailed => 'Could not update the photo. Please try again.';
 
   @override
-  String get bizAvatarUploadLater =>
-      'Your profile was created, but the photo could not be uploaded. You can add it from Edit profile.';
+  String get bizAvatarUploadLater => 'Your profile was created, but the photo could not be uploaded. You can add it from Edit profile.';
 
   @override
   String get bizAvatarSemantic => 'Business profile photo';
@@ -1813,8 +1746,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authResetEmailTitle => 'Forgot password';
 
   @override
-  String get authResetEmailSubtitle =>
-      'Enter your account email and we will send you a verification code.';
+  String get authResetEmailSubtitle => 'Enter your account email and we will send you a verification code.';
 
   @override
   String get authResetEmailSubmit => 'Send code';
@@ -1837,8 +1769,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authResetOtpRequired => 'Enter the verification code.';
 
   @override
-  String get authResetOtpInvalid =>
-      'This code is invalid or has expired. Check it or request a new code.';
+  String get authResetOtpInvalid => 'This code is invalid or has expired. Check it or request a new code.';
 
   @override
   String get authResetResendButton => 'Resend code';
@@ -1858,8 +1789,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authResetNewPasswordTitle => 'Set a new password';
 
   @override
-  String get authResetNewPasswordSubtitle =>
-      'Choose a new password for your account.';
+  String get authResetNewPasswordSubtitle => 'Choose a new password for your account.';
 
   @override
   String get authResetNewPasswordLabel => 'New password';
@@ -1877,19 +1807,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authResetPasswordsDoNotMatch => 'Passwords do not match.';
 
   @override
-  String get authResetPasswordWeak =>
-      'This password cannot be used. Choose a stronger one.';
+  String get authResetPasswordWeak => 'This password cannot be used. Choose a stronger one.';
 
   @override
-  String get authResetSessionExpired =>
-      'Your reset session has expired. Please start again.';
+  String get authResetSessionExpired => 'Your reset session has expired. Please start again.';
 
   @override
   String get authResetSuccessTitle => 'Password updated';
 
   @override
-  String get authResetSuccessBody =>
-      'Your password has been changed. Log in with your new password.';
+  String get authResetSuccessBody => 'Your password has been changed. Log in with your new password.';
 
   @override
   String get authResetBackToLogin => 'Back to log in';
@@ -2064,8 +1991,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersStatusNoteHint => 'Note for the customer (optional)';
 
   @override
-  String get ordersStatusNoTransitions =>
-      'This order cannot change status anymore.';
+  String get ordersStatusNoTransitions => 'This order cannot change status anymore.';
 
   @override
   String get ordersStatusChanged => 'Status updated.';
@@ -2077,8 +2003,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersNoteHint => 'Write a note';
 
   @override
-  String get ordersNoteInternalToggle =>
-      'Internal note (hidden from the customer)';
+  String get ordersNoteInternalToggle => 'Internal note (hidden from the customer)';
 
   @override
   String get ordersNoteAdded => 'Note added.';
@@ -2132,27 +2057,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ordersCurrencyAutoNote =>
-      'The currency of the product is applied automatically.';
+  String get ordersCurrencyAutoNote => 'The currency of the product is applied automatically.';
 
   @override
-  String get ordersValidationQuantity =>
-      'Enter a whole number from 1 to 100000.';
+  String get ordersValidationQuantity => 'Enter a whole number from 1 to 100000.';
 
   @override
-  String get ordersValidationPrice =>
-      'Enter a price above 0 with up to 2 decimals.';
+  String get ordersValidationPrice => 'Enter a price above 0 with up to 2 decimals.';
 
   @override
-  String get ordersErrorNetwork =>
-      'No connection. Check your internet and try again.';
+  String get ordersErrorNetwork => 'No connection. Check your internet and try again.';
 
   @override
   String get ordersErrorGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get ordersErrorSafeRetry =>
-      'Trying again will not create a duplicate order.';
+  String get ordersErrorSafeRetry => 'Trying again will not create a duplicate order.';
 
   @override
   String ordersProductFallback(int id) {
@@ -2166,34 +2086,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersNotFound => 'Order not found.';
 
   @override
-  String get ordersConversationUnavailable =>
-      'Could not open the conversation.';
+  String get ordersConversationUnavailable => 'Could not open the conversation.';
 
   @override
-  String get analyticsContentEmpty =>
-      'No posts or reels found for this period and filter.';
+  String get analyticsContentEmpty => 'No posts or reels found for this period and filter.';
 
   @override
-  String get analyticsContentExternalInDetails =>
-      'External platform numbers are shown in the details.';
+  String get analyticsContentExternalInDetails => 'External platform numbers are shown in the details.';
 
   @override
-  String get analyticsContentExternalNote =>
-      'Entered manually by you. These numbers are not synced with Instagram, Facebook or TikTok.';
+  String get analyticsContentExternalNote => 'Entered manually by you. These numbers are not synced with Instagram, Facebook or TikTok.';
 
   @override
   String get analyticsContentExternalTitle => 'External platforms (manual)';
 
   @override
-  String get analyticsContentInAppNote =>
-      'Counted inside the app only. In-app shares do not prove any external view.';
+  String get analyticsContentInAppNote => 'Counted inside the app only. In-app shares do not prove any external view.';
 
   @override
   String get analyticsContentInternalTitle => 'In-app numbers';
 
   @override
-  String get analyticsContentLoadError =>
-      'Could not load the analytics of this content. Try again.';
+  String get analyticsContentLoadError => 'Could not load the analytics of this content. Try again.';
 
   @override
   String get analyticsContentMetricComments => 'Comments';
@@ -2265,8 +2179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExternalFormMetric => 'Metric';
 
   @override
-  String get analyticsExternalFormNote =>
-      'Enter the number you see on the platform. It is saved as a manual entry.';
+  String get analyticsExternalFormNote => 'Enter the number you see on the platform. It is saved as a manual entry.';
 
   @override
   String get analyticsExternalFormPlatform => 'Platform';
@@ -2284,8 +2197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExternalFormValue => 'Value';
 
   @override
-  String get analyticsExternalIntro =>
-      'Numbers from Instagram, Facebook and TikTok that you enter yourself. Nothing is synced automatically.';
+  String get analyticsExternalIntro => 'Numbers from Instagram, Facebook and TikTok that you enter yourself. Nothing is synced automatically.';
 
   @override
   String analyticsExternalLastUpdated(String date) {
@@ -2293,8 +2205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsExternalLoadError =>
-      'Could not load the external numbers. Try again.';
+  String get analyticsExternalLoadError => 'Could not load the external numbers. Try again.';
 
   @override
   String get analyticsExternalMetricLikes => 'Likes';
@@ -2332,12 +2243,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsExternalSourceManual => 'Source: entered manually';
 
   @override
-  String get analyticsExternalSourceSynced =>
-      'Source: synced from the platform';
+  String get analyticsExternalSourceSynced => 'Source: synced from the platform';
 
   @override
-  String get analyticsExternalValueInvalid =>
-      'Enter a whole number, 0 or more.';
+  String get analyticsExternalValueInvalid => 'Enter a whole number, 0 or more.';
 
   @override
   String get analyticsProdEmpty => 'No products with analytics in this period.';
@@ -2354,8 +2263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsProdLoadError =>
-      'Could not load the analytics of this product. Try again.';
+  String get analyticsProdLoadError => 'Could not load the analytics of this product. Try again.';
 
   @override
   String get analyticsProdLoadMore => 'Load more';
@@ -2391,8 +2299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsProdMetricViews => 'Views';
 
   @override
-  String get analyticsProdNoBusiness =>
-      'No business profile found for this account.';
+  String get analyticsProdNoBusiness => 'No business profile found for this account.';
 
   @override
   String get analyticsProdNoSales => 'No sales in this period.';
@@ -2419,8 +2326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsProdOrderMostViewed => 'Most viewed';
 
   @override
-  String get analyticsProdOrdersLinkNote =>
-      'Opens all your orders. Filtering orders by product is not available.';
+  String get analyticsProdOrdersLinkNote => 'Opens all your orders. Filtering orders by product is not available.';
 
   @override
   String analyticsProdOrdersUpdatedAt(String date) {
@@ -2455,12 +2361,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get analyticsProdViewsIncomplete =>
-      'Views are not complete for this period, so rates that depend on views are not shown.';
+  String get analyticsProdViewsIncomplete => 'Views are not complete for this period, so rates that depend on views are not shown.';
 
   @override
-  String get analyticsProdViewsUnavailable =>
-      'View data is not available for this period.';
+  String get analyticsProdViewsUnavailable => 'View data is not available for this period.';
 
   @override
   String biChartSemantics(String title, int days) {
@@ -2479,8 +2383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get biErrorNetwork =>
-      'No connection. Check your internet and try again.';
+  String get biErrorNetwork => 'No connection. Check your internet and try again.';
 
   @override
   String get biFunnelCompleted => 'Completed';
@@ -2513,8 +2416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biFunnelTitle => 'Conversion funnel';
 
   @override
-  String get biFunnelUnitsNote =>
-      'Views are unique views. Interests, orders, confirmed and completed count each customer once.';
+  String get biFunnelUnitsNote => 'Views are unique views. Interests, orders, confirmed and completed count each customer once.';
 
   @override
   String get biFunnelViews => 'Views';
@@ -2597,8 +2499,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get biPeriodNote =>
-      'Dates are in UTC. Today is not included because it has no daily rollup yet.';
+  String get biPeriodNote => 'Dates are in UTC. Today is not included because it has no daily rollup yet.';
 
   @override
   String biPeriodRange(String start, String end) {
@@ -2640,12 +2541,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get biSalesDefinition =>
-      'Sales value = confirmed, processing, shipped and delivered orders. Pending and cancelled orders are not counted.';
+  String get biSalesDefinition => 'Sales value = confirmed, processing, shipped and delivered orders. Pending and cancelled orders are not counted.';
 
   @override
-  String get biSalesDisclaimer =>
-      'These are sales you recorded, not collected payments.';
+  String get biSalesDisclaimer => 'These are sales you recorded, not collected payments.';
 
   @override
   String get biSeriesOrders => 'Orders';
@@ -2707,12 +2606,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biUnits => 'Units';
 
   @override
-  String get biViewsIncomplete =>
-      'Views are not complete for this period. Rates that depend on views and the previous-period comparison are not shown.';
+  String get biViewsIncomplete => 'Views are not complete for this period. Rates that depend on views and the previous-period comparison are not shown.';
 
   @override
-  String get biViewsUnavailable =>
-      'View data is not available for this period.';
+  String get biViewsUnavailable => 'View data is not available for this period.';
 
   @override
   String get plansTitle => 'Subscription plans';
@@ -2752,16 +2649,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subLockedTitle => 'Subscription required';
 
   @override
-  String get subLockedBodyTrial =>
-      'Your free trial has ended. Choose a plan to keep using your console and publishing content.';
+  String get subLockedBodyTrial => 'Your free trial has ended. Choose a plan to keep using your console and publishing content.';
 
   @override
-  String get subLockedBodyPaid =>
-      'Your subscription has ended. Renew or choose a plan to keep using your account.';
+  String get subLockedBodyPaid => 'Your subscription has ended. Renew or choose a plan to keep using your account.';
 
   @override
-  String get subPurgeWarning =>
-      'If you don\'t subscribe, your data and content may be permanently deleted.';
+  String get subPurgeWarning => 'If you don\'t subscribe, your data and content may be permanently deleted.';
 
   @override
   String subLockedPurgeCountdown(int days) {
@@ -2830,8 +2724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get storageUsageFullHint =>
-      'Your storage is full. Delete content or upgrade your plan to upload more.';
+  String get storageUsageFullHint => 'Your storage is full. Delete content or upgrade your plan to upload more.';
 
   @override
   String storageSizeBytes(String value) {
@@ -2857,8 +2750,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageQuotaDialogTitle => 'Your storage is full';
 
   @override
-  String get storageQuotaDialogBody =>
-      'You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.';
+  String get storageQuotaDialogBody => 'You have used all the storage in your plan, so new uploads cannot be saved. Upgrade your plan or delete some content to free up space.';
 
   @override
   String get storageQuotaUpgrade => 'Upgrade plan';
@@ -2879,12 +2771,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subCheckoutStartFailedTitle => 'Could not start the payment';
 
   @override
-  String get subCheckoutAwaitingBody =>
-      'Complete the payment in your browser, then come back to the app.';
+  String get subCheckoutAwaitingBody => 'Complete the payment in your browser, then come back to the app.';
 
   @override
-  String get subCheckoutOpenFailed =>
-      'The payment page could not be opened. Try opening it again.';
+  String get subCheckoutOpenFailed => 'The payment page could not be opened. Try opening it again.';
 
   @override
   String get subCheckoutCheckNow => 'I\'ve finished, check payment';
@@ -2896,8 +2786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subCheckoutPendingTitle => 'Payment not confirmed yet';
 
   @override
-  String get subCheckoutPendingBody =>
-      'We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.';
+  String get subCheckoutPendingBody => 'We have not received the result yet. If you already paid, do not pay again. Refresh in a moment.';
 
   @override
   String get subCheckoutRefresh => 'Refresh status';
@@ -2906,8 +2795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subCheckoutFailedTitle => 'Payment failed';
 
   @override
-  String get subCheckoutFailedBody =>
-      'Your subscription was not changed. You can try again.';
+  String get subCheckoutFailedBody => 'Your subscription was not changed. You can try again.';
 
   @override
   String get subCheckoutSuccessTitle => 'Payment successful';
@@ -2917,4 +2805,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subCheckoutContinue => 'Back to the app';
+
+  @override
+  String get legalGroupTitle => 'Legal and support';
+
+  @override
+  String get legalPrivacyTitle => 'Privacy policy';
+
+  @override
+  String get legalTermsTitle => 'Terms of service';
+
+  @override
+  String get legalRefundTitle => 'Refund and cancellation';
+
+  @override
+  String get legalContactTitle => 'Contact us';
+
+  @override
+  String get legalLastUpdated => 'Last updated';
 }

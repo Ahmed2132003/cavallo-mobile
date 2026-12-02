@@ -12,6 +12,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
 import '../../../core/widgets/featured_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../legal/presentation/legal_links.dart';
 import '../domain/subscription_entities.dart';
 import 'providers/subscription_providers.dart';
 import 'storage_usage_widget.dart';
@@ -210,6 +211,7 @@ class _PlansList extends StatelessWidget {
                       onSubscribe: onSubscribe,
                     ),
           ),
+        const LegalLinksFooter(),
       ],
     );
   }

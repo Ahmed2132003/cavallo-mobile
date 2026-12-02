@@ -53,6 +53,8 @@ import '../features/subscriptions/presentation/providers/subscription_providers.
 import '../features/subscriptions/presentation/subscription_lock_policy.dart';
 import '../features/subscriptions/presentation/subscription_locked_screen.dart';
 import '../features/chat/domain/conversation.dart';
+import '../features/legal/legal_content.dart';
+import '../features/legal/presentation/legal_document_screen.dart';
 import 'route_error_screen.dart';
 import 'route_names.dart';
 
@@ -357,6 +359,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isLoggedIn = user != null;
       final isPublicRoute = _publicRoutes.contains(location);
 
+      // Policy pages are open to everyone (signed in or out): no redirect.
+      if (_legalRoutes.contains(location)) {
+        return null;
+      }
+
       if (!isLoggedIn) {
         // Signed out: only the public routes are reachable. Everything
         // else — every protected route AND splash — bounces to /login.
@@ -501,6 +508,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.forgotPasswordNewPasswordPath,
         name: RouteNames.forgotPasswordNewPassword,
         builder: (context, state) => const ForgotPasswordNewPasswordScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.legalPrivacyPath,
+        name: RouteNames.legalPrivacy,
+        builder:
+            (context, state) =>
+                const LegalDocumentScreen(doc: LegalDoc.privacy),
+      ),
+      GoRoute(
+        path: RouteNames.legalTermsPath,
+        name: RouteNames.legalTerms,
+        builder:
+            (context, state) => const LegalDocumentScreen(doc: LegalDoc.terms),
+      ),
+      GoRoute(
+        path: RouteNames.legalRefundPath,
+        name: RouteNames.legalRefund,
+        builder:
+            (context, state) => const LegalDocumentScreen(doc: LegalDoc.refund),
+      ),
+      GoRoute(
+        path: RouteNames.legalContactPath,
+        name: RouteNames.legalContact,
+        builder:
+            (context, state) =>
+                const LegalDocumentScreen(doc: LegalDoc.contact),
       ),
       GoRoute(
         path: RouteNames.businessOnboardingPath,
@@ -884,6 +917,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Under the same section as the plans path, so it is lock-exempt
         // (a locked merchant must be able to pay).
         path: '/business-console/subscription/checkout',
+        name: RouteNames.subscriptionCheckout,
         builder: (context, state) {
           final selection = state.extra;
           if (selection is! PlanSelection) {
@@ -964,6 +998,14 @@ bool _isModerationLocation(String location) {
 bool _isChatThreadLocation(String location) {
   return location.startsWith('${RouteNames.chatListPath}/');
 }
+
+/// Policy pages: reachable signed in or signed out, never redirected.
+const _legalRoutes = <String>{
+  RouteNames.legalPrivacyPath,
+  RouteNames.legalTermsPath,
+  RouteNames.legalRefundPath,
+  RouteNames.legalContactPath,
+};
 
 /// Routes reachable only while signed out. Everything else in the route
 /// table is "protected" implicitly (see the `redirect` callback above) —

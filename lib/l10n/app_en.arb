@@ -2818,5 +2818,11 @@
   "subCheckoutFailedBody": "Your subscription was not changed. You can try again.",
   "subCheckoutSuccessTitle": "Payment successful",
   "subCheckoutSuccessBody": "Your payment is confirmed.",
-  "subCheckoutContinue": "Back to the app"
+  "subCheckoutContinue": "Back to the app",
+  "legalGroupTitle": "Legal and support",
+  "legalPrivacyTitle": "Privacy policy",
+  "legalTermsTitle": "Terms of service",
+  "legalRefundTitle": "Refund and cancellation",
+  "legalContactTitle": "Contact us",
+  "legalLastUpdated": "Last updated"
 }

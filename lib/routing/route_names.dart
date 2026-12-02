@@ -68,6 +68,7 @@
 /// `StatefulShellRoute`. Nothing pre-existing changed: every earlier
 /// constant keeps its name and path.
 class RouteNames {
+  static const String subscriptionCheckout = 'subscriptionCheckout';
   RouteNames._();
 
   // --- Route names (used with context.goNamed / context.pushNamed) ---
@@ -80,6 +81,12 @@ class RouteNames {
   static const String forgotPassword = 'forgotPassword';
   static const String forgotPasswordVerify = 'forgotPasswordVerify';
   static const String forgotPasswordNewPassword = 'forgotPasswordNewPassword';
+
+  /// Policy pages (Paymob review). Open to signed-in and signed-out users.
+  static const String legalPrivacy = 'legalPrivacy';
+  static const String legalTerms = 'legalTerms';
+  static const String legalRefund = 'legalRefund';
+  static const String legalContact = 'legalContact';
   static const String home = 'home';
   static const String discover = 'discover';
   static const String search = 'search';
@@ -234,6 +241,10 @@ class RouteNames {
   /// [forgotPasswordVerifyPath].
   static const String forgotPasswordNewPasswordPath =
       '/forgot-password/new-password';
+  static const String legalPrivacyPath = '/legal/privacy';
+  static const String legalTermsPath = '/legal/terms';
+  static const String legalRefundPath = '/legal/refund';
+  static const String legalContactPath = '/legal/contact';
   static const String homePath = '/home';
   static const String discoverPath = '/discover';
   static const String searchPath = '/search';

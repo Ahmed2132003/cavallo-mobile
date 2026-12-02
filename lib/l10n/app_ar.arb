@@ -842,5 +842,11 @@
   "subCheckoutFailedBody": "لم يتغير اشتراكك. يمكنك المحاولة مرة أخرى.",
   "subCheckoutSuccessTitle": "تم الدفع بنجاح",
   "subCheckoutSuccessBody": "تم تأكيد عملية الدفع.",
-  "subCheckoutContinue": "الرجوع إلى التطبيق"
+  "subCheckoutContinue": "الرجوع إلى التطبيق",
+  "legalGroupTitle": "القانونية والدعم",
+  "legalPrivacyTitle": "سياسة الخصوصية",
+  "legalTermsTitle": "شروط الاستخدام",
+  "legalRefundTitle": "الاسترجاع والإلغاء",
+  "legalContactTitle": "تواصل معنا",
+  "legalLastUpdated": "آخر تحديث"
 }

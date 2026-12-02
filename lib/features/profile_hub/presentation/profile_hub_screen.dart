@@ -16,6 +16,7 @@ import '../../auth/domain/user_entity.dart';
 import '../../auth/presentation/session_provider.dart';
 import '../../business_profile/domain/business_profile_entity.dart';
 import '../../business_profile/presentation/business_profile_provider.dart';
+import '../../legal/presentation/legal_links.dart';
 import '../../moderation/domain/queue_item_entity.dart';
 import '../../moderation/presentation/moderation_provider.dart';
 import 'appearance_selector.dart';
@@ -278,6 +279,18 @@ class ProfileHubScreen extends ConsumerWidget {
             SettingsGroup(title: l10n.hubBusinessTools, children: businessRows),
           if (moderationRows.isNotEmpty)
             SettingsGroup(title: l10n.hubModeration, children: moderationRows),
+          SettingsGroup(
+            title: l10n.legalGroupTitle,
+            children: <Widget>[
+              for (final String name in kLegalRouteNames)
+                SettingsRow(
+                  key: Key('hub-legal-$name'),
+                  icon: Icons.description_outlined,
+                  title: legalRouteTitle(l10n, name),
+                  onTap: () => context.pushNamed(name),
+                ),
+            ],
+          ),
           SettingsGroup(
             children: <Widget>[
               SettingsRow(
