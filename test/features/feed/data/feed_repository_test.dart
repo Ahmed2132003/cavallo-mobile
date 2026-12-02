@@ -104,18 +104,24 @@ void main() {
       expect(page.nextCursor, isNull);
     });
 
-    test('an unknown content_type throws FormatException', () async {
+    test('an unknown content_type is skipped, not fatal', () async {
       adapter.onGet(
         '/api/v1/feed/home/',
         (server) => server.reply(200, {
           'items': [
-            {...postJson, 'content_type': 'story'},
+            postJson,
+            {...postJson, 'content_type': 'story', 'id': 900},
+            reelJson,
           ],
           'next_cursor': null,
         }),
       );
 
-      expect(() => repository.fetchHomeFeed(), throwsFormatException);
+      final page = await repository.fetchHomeFeed();
+
+      // The unknown item is dropped; the rest of the page still parses.
+      expect(page.items.map((i) => i.contentType), ['post', 'reel']);
+      expect(page.items.map((i) => i.id), [101, 55]);
     });
 
     test('a genuine 500 propagates as ServerFailure', () async {

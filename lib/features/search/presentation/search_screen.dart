@@ -91,8 +91,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   /// Identical 80%-of-scrollable-extent threshold as `HomeFeedScreen`/
-  /// `DiscoverScreen` - `loadMore()` is already idempotent/no-op while a
-  /// load is in flight or once `nextCursor` is `null`.
+  /// `DiscoverScreen`. `loadMore()` is the source of truth for "is there
+  /// more to load", "is a load running" and "did the last attempt fail".
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
@@ -100,8 +100,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     final threshold = position.maxScrollExtent * 0.8;
     if (position.pixels >= threshold) {
-      ref.read(searchProvider.notifier).loadMore();
+      _loadMoreQuietly();
     }
+  }
+
+  /// A scroll callback cannot react to a failed page, so the error is
+  /// swallowed here: the provider records it in `loadMoreFailed` and the
+  /// list shows a Retry row. Without this catch the rethrow would show
+  /// up as an unhandled async error on every failed page.
+  void _loadMoreQuietly() {
+    unawaited(
+      ref.read(searchProvider.notifier).loadMore().catchError((Object _) {}),
+    );
   }
 
   void _runSearch() {
@@ -173,6 +183,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               AsyncData(value: final state) => _SearchResultsList(
                 state: state,
                 scrollController: _scrollController,
+                onRetryMore: _loadMoreQuietly,
               ),
               AsyncError() => ErrorStateWidget(
                 message: l10n.searchLoadFailed,
@@ -256,10 +267,14 @@ class _SearchResultsList extends StatelessWidget {
   const _SearchResultsList({
     required this.state,
     required this.scrollController,
+    required this.onRetryMore,
   });
 
   final SearchState state;
   final ScrollController scrollController;
+
+  /// Called by the footer's Retry button after a failed next page.
+  final VoidCallback onRetryMore;
 
   @override
   Widget build(BuildContext context) {
@@ -279,17 +294,56 @@ class _SearchResultsList extends StatelessWidget {
       );
     }
 
-    final itemCount = state.items.length + (state.isLoadingMore ? 1 : 0);
+    final bool showFooter = state.isLoadingMore || state.loadMoreFailed;
+    final itemCount = state.items.length + (showFooter ? 1 : 0);
 
     return ListView.builder(
       controller: scrollController,
       itemCount: itemCount,
       itemBuilder: (context, index) {
         if (index >= state.items.length) {
-          return const _ResultSkeletonRow();
+          return _SearchLoadMoreFooter(
+            failed: state.loadMoreFailed,
+            onRetry: onRetryMore,
+          );
         }
         return _SearchListItem(result: state.items[index]);
       },
+    );
+  }
+}
+
+/// Bottom-of-list row: the loading-more skeleton, or a Retry row when
+/// the last page failed.
+class _SearchLoadMoreFooter extends StatelessWidget {
+  const _SearchLoadMoreFooter({required this.failed, required this.onRetry});
+
+  final bool failed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!failed) {
+      return const _ResultSkeletonRow();
+    }
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.searchLoadFailed,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          TextButton(
+            key: const Key('searchScreen_retryMore'),
+            onPressed: onRetry,
+            child: Text(l10n.commonRetry),
+          ),
+        ],
+      ),
     );
   }
 }
