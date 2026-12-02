@@ -12,6 +12,7 @@ import '../domain/business_profile_entity.dart';
 import '../domain/business_profile_repository.dart';
 import 'business_avatar_editor.dart';
 import 'business_profile_provider.dart';
+import '../../categories/presentation/category_picker_field.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
 
 /// Part P-028C2 scope: `lib/features/business_profile/presentation/
@@ -274,6 +275,7 @@ class _BusinessProfileEditFormState
   /// current profile and updated from [IntlPhoneField.onChanged] on
   /// every keystroke, the same way the onboarding screen does it.
   String? _phoneNumber;
+  int? _categoryId;
 
   bool _isSubmitting = false;
 
@@ -292,6 +294,7 @@ class _BusinessProfileEditFormState
   String? _cityError;
   String? _descriptionError;
   String? _phoneNumberError;
+  String? _categoryError;
   String? _generalError;
 
   @override
@@ -304,6 +307,7 @@ class _BusinessProfileEditFormState
     _descriptionController = TextEditingController(text: profile.description);
     _businessType = profile.businessType;
     _phoneNumber = profile.phoneNumber;
+    _categoryId = profile.categoryId;
   }
 
   @override
@@ -322,6 +326,7 @@ class _BusinessProfileEditFormState
     _cityError = null;
     _descriptionError = null;
     _phoneNumberError = null;
+      _categoryError = null;
     _generalError = null;
   }
 
@@ -373,13 +378,24 @@ class _BusinessProfileEditFormState
       patchPhoneNumber = Patchable<String>.value(phoneNumber);
     }
 
+    // Category: unchanged -> leave alone, cleared -> send null, else set.
+    final Patchable<int> patchCategory;
+    if (_categoryId == original.categoryId) {
+      patchCategory = const Patchable<int>.unset();
+    } else if (_categoryId == null) {
+      patchCategory = const Patchable<int>.clear();
+    } else {
+      patchCategory = Patchable<int>.value(_categoryId!);
+    }
+
     final hasChanges =
         changedBusinessName != null ||
         changedBusinessType != null ||
         changedCountry != null ||
         changedCity != null ||
         patchDescription.isSet ||
-        patchPhoneNumber.isSet;
+        patchPhoneNumber.isSet ||
+        patchCategory.isSet;
 
     // Captured before the first await — the widget can legitimately be
     // rebuilt (and this State disposed) by the re-seed that follows a
@@ -404,8 +420,7 @@ class _BusinessProfileEditFormState
             city: changedCity,
             description: patchDescription,
             phoneNumber: patchPhoneNumber,
-            // categoryId deliberately left at its `Patchable.unset()`
-            // default — see this screen's docstring, point 1.
+            categoryId: patchCategory,
           );
       messenger.showSnackBar(SnackBar(content: Text(l10n.bizProfileUpdated)));
     } on ApiFailure catch (failure) {
@@ -419,12 +434,14 @@ class _BusinessProfileEditFormState
             _cityError = fields['city']?.join(' ');
             _descriptionError = fields['description']?.join(' ');
             _phoneNumberError = fields['phone_number']?.join(' ');
+            _categoryError = fields['category']?.join(' ');
             if (_businessNameError == null &&
                 _businessTypeError == null &&
                 _countryError == null &&
                 _cityError == null &&
                 _descriptionError == null &&
-                _phoneNumberError == null) {
+                _phoneNumberError == null &&
+                _categoryError == null) {
               _generalError = failure.message;
             }
           case AuthFailure() ||
@@ -567,6 +584,13 @@ class _BusinessProfileEditFormState
                   ),
                 ),
               ],
+              const SizedBox(height: 16),
+              CategoryPickerField(
+                selectedId: _categoryId,
+                errorText: _categoryError,
+                enabled: !_isSubmitting,
+                onChanged: (id) => setState(() => _categoryId = id),
+              ),
               const SizedBox(height: 16),
               AppTextField(
                 label: context.l10n.bizFieldDescription,

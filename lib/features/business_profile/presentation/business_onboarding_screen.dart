@@ -13,6 +13,7 @@ import '../../../routing/route_names.dart';
 import '../domain/business_profile_entity.dart';
 import 'business_avatar_picker.dart';
 import 'business_profile_provider.dart';
+import '../../categories/presentation/category_picker_field.dart';
 import '../../../core/widgets/cavallo_app_bar.dart';
 
 /// Part P-028B scope: `lib/features/business_profile/presentation/
@@ -140,6 +141,7 @@ class _BusinessOnboardingScreenState
   /// on every keystroke, not just on submit, so a mid-typing malformed
   /// value doesn't linger past a fix.
   String? _phoneNumber;
+  int? _categoryId;
 
   bool _isSubmitting = false;
 
@@ -180,6 +182,7 @@ class _BusinessOnboardingScreenState
   String? _cityError;
   String? _descriptionError;
   String? _phoneNumberError;
+  String? _categoryError;
 
   /// Any failure that doesn't map onto a specific field above.
   String? _generalError;
@@ -205,6 +208,7 @@ class _BusinessOnboardingScreenState
       _cityError = null;
       _descriptionError = null;
       _phoneNumberError = null;
+      _categoryError = null;
       _generalError = null;
     });
 
@@ -232,6 +236,7 @@ class _BusinessOnboardingScreenState
             city: _cityController.text.trim(),
             description: trimmedDescription.isEmpty ? null : trimmedDescription,
             phoneNumber: _phoneNumber,
+            categoryId: _categoryId,
           );
       // The profile now exists. A failing photo upload must not undo that:
       // tell the user and let them add the photo later from Edit profile.
@@ -260,12 +265,14 @@ class _BusinessOnboardingScreenState
             _cityError = fields['city']?.join(' ');
             _descriptionError = fields['description']?.join(' ');
             _phoneNumberError = fields['phone_number']?.join(' ');
+            _categoryError = fields['category']?.join(' ');
             if (_businessNameError == null &&
                 _businessTypeError == null &&
                 _countryError == null &&
                 _cityError == null &&
                 _descriptionError == null &&
-                _phoneNumberError == null) {
+                _phoneNumberError == null &&
+                _categoryError == null) {
               _generalError = failure.message;
             }
           case AuthFailure() ||
@@ -407,6 +414,13 @@ class _BusinessOnboardingScreenState
                       ),
                     ),
                   ],
+                  const SizedBox(height: 16),
+                  CategoryPickerField(
+                    selectedId: _categoryId,
+                    errorText: _categoryError,
+                    enabled: !_isSubmitting,
+                    onChanged: (id) => setState(() => _categoryId = id),
+                  ),
                   const SizedBox(height: 16),
                   AppTextField(
                     label: context.l10n.bizFieldDescription,
