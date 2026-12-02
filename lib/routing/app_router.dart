@@ -870,18 +870,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: RouteNames.subscriptionPlans,
         builder:
             (context, state) => PlansScreen(
-              onSubscribe: (selection) {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder:
-                        (_) => CheckoutScreen(
-                          selection: selection,
-                          onDone: () => context.go(RouteNames.homePath),
-                        ),
+              // Checkout is a real route (not Navigator.push on the root
+              // navigator), so go_router owns the whole stack and
+              // `context.go` in onDone cannot clash with an imperative route.
+              onSubscribe:
+                  (selection) => context.push(
+                    '/business-console/subscription/checkout',
+                    extra: selection,
                   ),
-                );
-              },
             ),
+      ),
+      GoRoute(
+        // Under the same section as the plans path, so it is lock-exempt
+        // (a locked merchant must be able to pay).
+        path: '/business-console/subscription/checkout',
+        builder: (context, state) {
+          final selection = state.extra;
+          if (selection is! PlanSelection) {
+            return const RouteErrorScreen();
+          }
+          return CheckoutScreen(
+            selection: selection,
+            onDone: () => context.go(RouteNames.homePath),
+          );
+        },
       ),
       GoRoute(
         // Part FL-04. Guarded by the lock gate in `redirect`.
