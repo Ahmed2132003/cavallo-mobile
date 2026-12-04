@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/gallery_image.dart';
 import '../../categories/domain/category_entity.dart';
 import '../../categories/presentation/category_tree_provider.dart';
 import '../data/product_variant_repository_impl.dart';
@@ -36,7 +37,10 @@ import '../../../core/widgets/cavallo_app_bar.dart';
 /// and variant sync happening strictly after the product itself is
 /// saved).
 class ProductFormScreen extends ConsumerStatefulWidget {
-  const ProductFormScreen({super.key, this.existingProduct});
+  const ProductFormScreen({super.key, this.existingProduct, this.imagePicker});
+
+  /// Tests inject this; the default uses `ImagePicker().pickMultiImage(imageQuality: 85)`.
+  final Future<List<XFile>> Function()? imagePicker;
 
   /// `null` for create mode. Non-null for edit mode — every field below
   /// is pre-filled from it.
@@ -59,7 +63,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Currency? _currency;
   int? _categoryId;
   bool _isActive = true;
-  File? _imageFile;
+  static const int _maxImages = 10;
+  final List<File> _newImages = [];
+  late List<GalleryImage> _existingImages;
+  final Set<int> _removedImageIds = {};
 
   bool _isSubmitting = false;
 
@@ -91,6 +98,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _currency = existing?.currency;
     _categoryId = existing?.categoryId;
     _isActive = existing?.isActive ?? true;
+    _existingImages = List<GalleryImage>.of(
+      existing?.images ?? const <GalleryImage>[],
+    );
     _variantRows = [
       for (final variant in existing?.variants ?? const <ProductVariant>[])
         _VariantRow(id: variant.id, name: variant.name, value: variant.value),
@@ -108,13 +118,53 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-    if (picked == null) return;
-    setState(() => _imageFile = File(picked.path));
+  static const Map<String, Map<String, String>> _imageStrings = {
+    'ar': {
+      'maxImages': 'يمكنك إضافة 10 صور كحد أقصى.',
+      'remove': 'إزالة الصورة',
+    },
+    'en': {
+      'maxImages': 'You can add at most 10 images.',
+      'remove': 'Remove image',
+    },
+  };
+
+  String _imageText(String key) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return (_imageStrings[lang] ?? _imageStrings['en']!)[key]!;
+  }
+
+  int get _imageCount =>
+      _existingImages.where((i) => !_removedImageIds.contains(i.id)).length +
+      _newImages.length;
+
+  Future<void> _pickImages() async {
+    final Future<List<XFile>> Function() picker =
+        widget.imagePicker ??
+        (() => ImagePicker().pickMultiImage(imageQuality: 85));
+    final picked = await picker();
+    if (!mounted || picked.isEmpty) return;
+    final room = (_maxImages - _imageCount).clamp(0, _maxImages);
+    final overflow = picked.length > room;
+    final message = overflow ? _imageText('maxImages') : null;
+    setState(() {
+      _newImages.addAll(picked.take(room).map((x) => File(x.path)));
+      _imageError = message;
+    });
+  }
+
+  void _removeExistingImage(int id) {
+    setState(() {
+      _removedImageIds.add(id);
+      _imageError = null;
+    });
+  }
+
+  void _removeNewImage(int index) {
+    setState(() {
+      _newImages.removeAt(index);
+      _imageError = null;
+    });
   }
 
   void _addVariantRow() {
@@ -224,34 +274,58 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       final name = _nameController.text.trim();
       final description = _descriptionController.text.trim();
       final price = _priceController.text.trim();
+      final useGallery = _newImages.isNotEmpty || _removedImageIds.isNotEmpty;
+      final notifier = ref.read(ownProductsProvider.notifier);
 
       final int productId;
       if (widget.isEditing) {
-        final updated = await ref
-            .read(ownProductsProvider.notifier)
-            .updateProduct(
-              productId: widget.existingProduct!.id,
-              categoryId: _categoryId,
-              name: name,
-              description: description,
-              price: price,
-              currency: _currency,
-              imageFile: _imageFile,
-              isActive: _isActive,
-            );
+        final Product updated;
+        if (useGallery) {
+          updated = await notifier.updateProductWithImages(
+            productId: widget.existingProduct!.id,
+            categoryId: _categoryId,
+            name: name,
+            description: description,
+            price: price,
+            currency: _currency,
+            isActive: _isActive,
+            imageFiles: List<File>.of(_newImages),
+            removeImageIds: _removedImageIds.toList(),
+          );
+        } else {
+          updated = await notifier.updateProduct(
+            productId: widget.existingProduct!.id,
+            categoryId: _categoryId,
+            name: name,
+            description: description,
+            price: price,
+            currency: _currency,
+            isActive: _isActive,
+          );
+        }
         productId = updated.id;
       } else {
-        final created = await ref
-            .read(ownProductsProvider.notifier)
-            .createProduct(
-              categoryId: _categoryId!,
-              name: name,
-              description: description,
-              price: price,
-              currency: _currency!,
-              imageFile: _imageFile,
-              isActive: _isActive,
-            );
+        final Product created;
+        if (useGallery) {
+          created = await notifier.createProductWithImages(
+            categoryId: _categoryId!,
+            name: name,
+            description: description,
+            price: price,
+            currency: _currency!,
+            isActive: _isActive,
+            imageFiles: List<File>.of(_newImages),
+          );
+        } else {
+          created = await notifier.createProduct(
+            categoryId: _categoryId!,
+            name: name,
+            description: description,
+            price: price,
+            currency: _currency!,
+            isActive: _isActive,
+          );
+        }
         productId = created.id;
       }
 
@@ -286,7 +360,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             _priceError = fields['price']?.join(' ');
             _currencyError = fields['currency']?.join(' ');
             _categoryError = fields['category']?.join(' ');
-            _imageError = fields['image']?.join(' ');
+            final imageMessages = [
+              ...?fields['image'],
+              ...?fields['images'],
+              ...?fields['remove_image_ids'],
+            ];
+            _imageError = imageMessages.isEmpty ? null : imageMessages.join(' ');
             if (_nameError == null &&
                 _descriptionError == null &&
                 _priceError == null &&
@@ -311,71 +390,122 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   }
 
   Widget _buildImagePicker(BuildContext context) {
-    final previewUrl = widget.existingProduct?.imageUrl;
     final theme = Theme.of(context);
-    const previewSize = 120.0;
+    const tileSize = 96.0;
+    final legacyUrl = widget.existingProduct?.imageUrl;
+    final showLegacy =
+        _existingImages.isEmpty && legacyUrl != null && legacyUrl.isNotEmpty;
+    final count = _imageCount;
+    final atMax = count >= _maxImages;
 
-    Widget preview;
-    if (_imageFile != null) {
-      preview = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.file(
-          _imageFile!,
-          width: previewSize,
-          height: previewSize,
-          fit: BoxFit.cover,
-        ),
-      );
-    } else if (previewUrl != null && previewUrl.isNotEmpty) {
-      preview = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          previewUrl,
-          width: previewSize,
-          height: previewSize,
-          fit: BoxFit.cover,
-          errorBuilder:
-              (context, error, stackTrace) => Container(
-                width: previewSize,
-                height: previewSize,
-                color: theme.colorScheme.surfaceContainerHighest,
-                child: const Icon(Icons.broken_image_outlined),
+    Widget broken() => Container(
+      width: tileSize,
+      height: tileSize,
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: const Icon(Icons.broken_image_outlined),
+    );
+
+    Widget networkImage(String url) => ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.network(
+        url,
+        width: tileSize,
+        height: tileSize,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => broken(),
+      ),
+    );
+
+    Widget tile({
+      required Key key,
+      required Widget child,
+      Key? removeKey,
+      VoidCallback? onRemove,
+    }) => SizedBox(
+      key: key,
+      width: tileSize,
+      height: tileSize,
+      child: Stack(
+        children: [
+          Positioned.fill(child: child),
+          if (removeKey != null)
+            PositionedDirectional(
+              top: 2,
+              end: 2,
+              child: IconButton(
+                key: removeKey,
+                tooltip: _imageText('remove'),
+                iconSize: 16,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.colorScheme.surface,
+                ),
+                icon: const Icon(Icons.close),
+                onPressed: _isSubmitting ? null : onRemove,
               ),
+            ),
+        ],
+      ),
+    );
+
+    final tiles = <Widget>[
+      if (showLegacy)
+        tile(
+          key: const Key('productForm_legacyImage'),
+          child: networkImage(legacyUrl),
         ),
-      );
-    } else {
-      preview = Container(
-        width: previewSize,
-        height: previewSize,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
+      for (final image in _existingImages)
+        if (!_removedImageIds.contains(image.id))
+          tile(
+            key: Key('productForm_existingImage_${image.id}'),
+            removeKey: Key('productForm_removeExisting_${image.id}'),
+            onRemove: () => _removeExistingImage(image.id),
+            child: networkImage(image.url),
+          ),
+      for (var i = 0; i < _newImages.length; i++)
+        tile(
+          key: Key('productForm_newImage_$i'),
+          removeKey: Key('productForm_removeNew_$i'),
+          onRemove: () => _removeNewImage(i),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(
+              _newImages[i],
+              width: tileSize,
+              height: tileSize,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => broken(),
+            ),
+          ),
         ),
-        child: const Icon(Icons.add_a_photo_outlined),
-      );
-    }
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(context.l10n.productFormImageLabel),
         const SizedBox(height: 8),
-        preview,
+        if (tiles.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: tiles),
         const SizedBox(height: 8),
-        TextButton.icon(
-          onPressed: _isSubmitting ? null : _pickImage,
-          icon: const Icon(Icons.photo_library_outlined),
-          label: Text(
-            _imageFile == null
-                ? context.l10n.contentFormChooseImage
-                : context.l10n.contentFormChangeImage,
-          ),
+        Row(
+          children: [
+            TextButton.icon(
+              key: const Key('productForm_addImagesButton'),
+              onPressed: (_isSubmitting || atMax) ? null : _pickImages,
+              icon: const Icon(Icons.photo_library_outlined),
+              label: Text(context.l10n.contentFormChooseImage),
+            ),
+            const SizedBox(width: 8),
+            Text('$count/$_maxImages', key: const Key('productForm_imageCount')),
+          ],
         ),
         if (_imageError != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               _imageError!,
+              key: const Key('productForm_imageError'),
               style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
             ),
           ),

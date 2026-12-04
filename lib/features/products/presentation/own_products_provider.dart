@@ -129,6 +129,60 @@ class OwnProductsNotifier extends AsyncNotifier<List<Product>> {
     return product;
   }
 
+  /// Creates a product with a gallery of images via the gallery repository.
+  Future<Product> createProductWithImages({
+    required int categoryId,
+    required String name,
+    required String description,
+    required String price,
+    required Currency currency,
+    List<File> imageFiles = const [],
+    bool isActive = true,
+  }) async {
+    final product = await ref
+        .read(productGalleryRepositoryProvider)
+        .createProductWithImages(
+          categoryId: categoryId,
+          name: name,
+          description: description,
+          price: price,
+          currency: currency,
+          imageFiles: imageFiles,
+          isActive: isActive,
+        );
+    await refreshProducts();
+    return product;
+  }
+
+  /// Updates a product, adding [imageFiles] and removing [removeImageIds].
+  Future<Product> updateProductWithImages({
+    required int productId,
+    int? categoryId,
+    String? name,
+    String? description,
+    String? price,
+    Currency? currency,
+    bool? isActive,
+    List<File> imageFiles = const [],
+    List<int> removeImageIds = const [],
+  }) async {
+    final product = await ref
+        .read(productGalleryRepositoryProvider)
+        .updateProductWithImages(
+          productId: productId,
+          categoryId: categoryId,
+          name: name,
+          description: description,
+          price: price,
+          currency: currency,
+          isActive: isActive,
+          imageFiles: imageFiles,
+          removeImageIds: removeImageIds,
+        );
+    await refreshProducts();
+    return product;
+  }
+
   /// Calls `ProductRepository.deleteProduct`
   /// (`DELETE /api/v1/products/<pk>/`, Part P-032 — a soft delete
   /// server-side, see that method's own docstring) and, only once that
