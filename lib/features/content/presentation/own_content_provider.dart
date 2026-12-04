@@ -141,6 +141,18 @@ class OwnContentNotifier extends AsyncNotifier<List<ContentItem>> {
     await refresh();
   }
 
+  /// Creates a post with several images, then [refresh]es. Failures rethrow,
+  /// same contract as [createPost].
+  Future<void> createPostWithImages({
+    required String caption,
+    List<File> imageFiles = const [],
+  }) async {
+    await ref
+        .read(postGalleryRepositoryProvider)
+        .createPostWithImages(caption: caption, imageFiles: imageFiles);
+    await refresh();
+  }
+
   /// Calls `ReelRepository.createReel` (`POST /api/v1/reels/`, Part
   /// P-042) and, only once that call has actually succeeded, calls
   /// [refresh]. The created [Reel] starts at `processing_status:
