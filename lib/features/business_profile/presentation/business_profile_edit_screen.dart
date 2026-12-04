@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/country_picker_field.dart';
 import '../../../routing/route_names.dart';
 import '../domain/business_profile_entity.dart';
 import '../domain/business_profile_repository.dart';
@@ -264,7 +265,6 @@ class _BusinessProfileEditFormState
     extends ConsumerState<_BusinessProfileEditForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _businessNameController;
-  late final TextEditingController _countryController;
   late final TextEditingController _cityController;
   late final TextEditingController _descriptionController;
 
@@ -276,6 +276,10 @@ class _BusinessProfileEditFormState
   /// every keystroke, the same way the onboarding screen does it.
   String? _phoneNumber;
   int? _categoryId;
+
+  /// Country as stored (ISO2 after CT1), or `null` when the profile has none
+  /// and the user has not picked one yet. Set only from [CountryPickerField].
+  String? _country;
 
   bool _isSubmitting = false;
 
@@ -302,7 +306,7 @@ class _BusinessProfileEditFormState
     super.initState();
     final profile = widget.profile;
     _businessNameController = TextEditingController(text: profile.businessName);
-    _countryController = TextEditingController(text: profile.country);
+    _country = profile.country.isEmpty ? null : profile.country;
     _cityController = TextEditingController(text: profile.city);
     _descriptionController = TextEditingController(text: profile.description);
     _businessType = profile.businessType;
@@ -313,7 +317,6 @@ class _BusinessProfileEditFormState
   @override
   void dispose() {
     _businessNameController.dispose();
-    _countryController.dispose();
     _cityController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -337,14 +340,20 @@ class _BusinessProfileEditFormState
     // RegisterScreen/BusinessOnboardingScreen.
     setState(_clearBackendErrors);
 
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    // Country is picked in CountryPickerField (not a Form field), so its
+    // "required" check lives here, next to the Form validation.
+    final formValid = _formKey.currentState?.validate() ?? false;
+    if (_country == null) {
+      setState(() => _countryError = context.l10n.validationCountryRequired);
+    }
+    if (!formValid || _country == null) {
       return;
     }
 
     final original = widget.profile;
 
     final businessName = _businessNameController.text.trim();
-    final country = _countryController.text.trim();
+    final country = _country;
     final city = _cityController.text.trim();
     final description = _descriptionController.text.trim();
 
@@ -518,16 +527,14 @@ class _BusinessProfileEditFormState
                 ),
               ],
               const SizedBox(height: 16),
-              AppTextField(
-                label: context.l10n.searchFilterCountry,
-                controller: _countryController,
-                validator: (value) {
-                  if (_countryError != null) return _countryError;
-                  if ((value ?? '').trim().isEmpty) {
-                    return context.l10n.validationCountryRequired;
-                  }
-                  return null;
-                },
+              CountryPickerField(
+                value: _country,
+                errorText: _countryError,
+                onChanged:
+                    (v) => setState(() {
+                      _country = v;
+                      _countryError = null;
+                    }),
               ),
               const SizedBox(height: 16),
               AppTextField(

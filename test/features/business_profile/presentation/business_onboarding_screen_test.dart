@@ -136,11 +136,19 @@ Future<void> _fillRequiredFields(
   String city = 'Cairo',
 }) async {
   await tester.enterText(find.byType(TextFormField).at(0), businessName);
-  // Index 1 is the SegmentedButton (not a TextFormField) — index 1 and 2
-  // among TextFormFields are Country/City, index 3 is the IntlPhoneField's
-  // internal TextFormField, index 4 is Description.
-  await tester.enterText(find.byType(TextFormField).at(1), country);
-  await tester.enterText(find.byType(TextFormField).at(2), city);
+  // Country is a CountryPickerField (not a TextFormField). TextFormField
+  // indices: 0 business name, 1 city, 2 the IntlPhoneField's internal
+  // TextFormField, 3 description. The SegmentedButton is not a TextFormField.
+  await tester.enterText(find.byType(TextFormField).at(1), city);
+  // `country` is picked by ISO2; the legacy name 'Egypt' maps to 'EG'.
+  final iso2 = country == 'Egypt' ? 'EG' : country;
+  final picker = find.byKey(const Key('countryPicker_field'));
+  await tester.ensureVisible(picker);
+  await tester.pumpAndSettle();
+  await tester.tap(picker);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('countryPicker_item_$iso2')));
+  await tester.pumpAndSettle();
 }
 
 /// The form is taller than the default 800x600 test surface (business
@@ -251,7 +259,7 @@ void main() {
         expect(fakeRepo.createProfileCallCount, 1);
         expect(fakeRepo.lastBusinessName, 'Al Ananka Store');
         expect(fakeRepo.lastBusinessType, BusinessType.trader);
-        expect(fakeRepo.lastCountry, 'Egypt');
+        expect(fakeRepo.lastCountry, 'EG');
         expect(fakeRepo.lastCity, 'Cairo');
         // The package's own completeNumber shape, confirmed from its
         // source: '+' + dialCode + region code + number, no spaces —

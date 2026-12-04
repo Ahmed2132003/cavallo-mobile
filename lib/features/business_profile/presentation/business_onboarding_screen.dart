@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/country_picker_field.dart';
 import '../../../routing/route_names.dart';
 import '../domain/business_profile_entity.dart';
 import 'business_avatar_picker.dart';
@@ -129,7 +130,6 @@ class _BusinessOnboardingScreenState
     extends ConsumerState<BusinessOnboardingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _businessNameController = TextEditingController();
-  final _countryController = TextEditingController();
   final _cityController = TextEditingController();
   final _descriptionController = TextEditingController();
 
@@ -142,6 +142,9 @@ class _BusinessOnboardingScreenState
   /// value doesn't linger past a fix.
   String? _phoneNumber;
   int? _categoryId;
+
+  /// ISO2 code chosen in [CountryPickerField]; `null` until the user picks.
+  String? _country;
 
   bool _isSubmitting = false;
 
@@ -190,7 +193,6 @@ class _BusinessOnboardingScreenState
   @override
   void dispose() {
     _businessNameController.dispose();
-    _countryController.dispose();
     _cityController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -212,7 +214,14 @@ class _BusinessOnboardingScreenState
       _generalError = null;
     });
 
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    // Country is picked in CountryPickerField (not a Form field), so its
+    // "required" check lives here, next to the Form validation.
+    final formValid = _formKey.currentState?.validate() ?? false;
+    final country = _country;
+    if (country == null) {
+      setState(() => _countryError = context.l10n.validationCountryRequired);
+    }
+    if (!formValid || country == null) {
       return;
     }
 
@@ -232,7 +241,7 @@ class _BusinessOnboardingScreenState
       await notifier.createProfile(
             businessName: _businessNameController.text.trim(),
             businessType: _businessType,
-            country: _countryController.text.trim(),
+            country: country,
             city: _cityController.text.trim(),
             description: trimmedDescription.isEmpty ? null : trimmedDescription,
             phoneNumber: _phoneNumber,
@@ -368,16 +377,14 @@ class _BusinessOnboardingScreenState
                     ),
                   ],
                   const SizedBox(height: 16),
-                  AppTextField(
-                    label: context.l10n.searchFilterCountry,
-                    controller: _countryController,
-                    validator: (value) {
-                      if (_countryError != null) return _countryError;
-                      if ((value ?? '').trim().isEmpty) {
-                        return context.l10n.validationCountryRequired;
-                      }
-                      return null;
-                    },
+                  CountryPickerField(
+                    value: _country,
+                    errorText: _countryError,
+                    onChanged:
+                        (v) => setState(() {
+                          _country = v;
+                          _countryError = null;
+                        }),
                   ),
                   const SizedBox(height: 16),
                   AppTextField(

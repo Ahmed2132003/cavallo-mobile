@@ -88,8 +88,15 @@ Widget _wrap(_FakeRepo repo) {
 
 Future<void> _fill(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(0), 'Al Ananka Store');
-  await tester.enterText(find.byType(TextFormField).at(1), 'Egypt');
-  await tester.enterText(find.byType(TextFormField).at(2), 'Cairo');
+  // Country is a picker now: TextFormField 1 is the city.
+  await tester.enterText(find.byType(TextFormField).at(1), 'Cairo');
+  final country = find.byKey(const Key('countryPicker_field'));
+  await tester.ensureVisible(country);
+  await tester.pumpAndSettle();
+  await tester.tap(country);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('countryPicker_item_EG')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _submit(WidgetTester tester) async {
