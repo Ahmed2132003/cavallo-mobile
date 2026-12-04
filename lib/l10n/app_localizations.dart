@@ -1463,11 +1463,11 @@ abstract class AppLocalizations {
   /// **'Load more comments'**
   String get commentsLoadMore;
 
-  /// Author name of a comment while the backend gives only the user id. id is the user id.
+  /// Author name of a comment when the backend sends no display name.
   ///
   /// In en, this message translates to:
-  /// **'User #{id}'**
-  String commentsAuthorFallback(String id);
+  /// **'User'**
+  String get commentsAuthorFallback;
 
   /// Screen-reader label of the comment list loading skeleton.
   ///

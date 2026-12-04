@@ -3,13 +3,8 @@
 /// (`social/serializers.py`, Part P-055) — confirmed against the real
 /// backend source, not assumed from the master plan.
 ///
-/// KNOWN GAP (flagged, not silently worked around): the backend's
-/// `user` field is a bare integer pk, not an expanded
-/// {id, username, avatar} object — there is no author display name or
-/// avatar available anywhere in this payload. `comment_list_widget.dart`
-/// (a later step) can only render `User #<id>` until a future backend
-/// part adds an author object. This mirrors the exact gap P-055's own
-/// "Remaining work" section already flagged for P-058.
+/// The author name and avatar come from the backend's `user_public` object
+/// (Part CN1); `userId` stays the bare integer pk.
 library;
 
 class CommentEntity {
@@ -21,6 +16,8 @@ class CommentEntity {
     required this.text,
     required this.isHidden,
     required this.createdAt,
+    this.authorName = '',
+    this.authorAvatarUrl,
   });
 
   final int id;
@@ -32,6 +29,13 @@ class CommentEntity {
   final String contentType;
   final int objectId;
   final String text;
+
+  /// Display name of the author (`user_public.display_name`). Empty when the
+  /// backend sent none; the UI then shows the plain fallback.
+  final String authorName;
+
+  /// Author's photo URL (`user_public.avatar`), or null.
+  final String? authorAvatarUrl;
 
   /// `true` only when this comment has crossed
   /// `COMMENT_AUTO_HIDE_THRESHOLD` (Part P-055) — the backend only
@@ -52,6 +56,8 @@ class CommentEntity {
     String? text,
     bool? isHidden,
     DateTime? createdAt,
+    String? authorName,
+    String? authorAvatarUrl,
   }) {
     return CommentEntity(
       id: id ?? this.id,
@@ -61,6 +67,8 @@ class CommentEntity {
       text: text ?? this.text,
       isHidden: isHidden ?? this.isHidden,
       createdAt: createdAt ?? this.createdAt,
+      authorName: authorName ?? this.authorName,
+      authorAvatarUrl: authorAvatarUrl ?? this.authorAvatarUrl,
     );
   }
 
@@ -74,11 +82,23 @@ class CommentEntity {
           other.objectId == objectId &&
           other.text == text &&
           other.isHidden == isHidden &&
-          other.createdAt == createdAt);
+          other.createdAt == createdAt &&
+          other.authorName == authorName &&
+          other.authorAvatarUrl == authorAvatarUrl);
 
   @override
   int get hashCode =>
-      Object.hash(id, userId, contentType, objectId, text, isHidden, createdAt);
+      Object.hash(
+        id,
+        userId,
+        contentType,
+        objectId,
+        text,
+        isHidden,
+        createdAt,
+        authorName,
+        authorAvatarUrl,
+      );
 
   @override
   String toString() =>

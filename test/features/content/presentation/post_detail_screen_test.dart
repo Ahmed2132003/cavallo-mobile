@@ -224,7 +224,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Lovely colours!'), findsOneWidget);
-      expect(find.text('User #42'), findsOneWidget);
+      expect(find.text('User #42'), findsNothing);
+      expect(find.text('User'), findsOneWidget);
       expect(social.calls, contains('listComments:post:501'));
     });
 

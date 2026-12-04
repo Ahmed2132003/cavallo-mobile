@@ -122,7 +122,9 @@ void main() {
       );
       expect(find.text(ar.commentsTitle), findsOneWidget);
       expect(find.byTooltip(ar.commentsPostTooltip), findsOneWidget);
-      expect(find.text(ar.commentsAuthorFallback('101')), findsOneWidget);
+      // Both fixture comments have no author name, so both show the plain
+      // fallback (no id).
+      expect(find.text(ar.commentsAuthorFallback), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
 

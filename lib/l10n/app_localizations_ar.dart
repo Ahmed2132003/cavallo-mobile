@@ -839,9 +839,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commentsLoadMore => 'تحميل المزيد من التعليقات';
 
   @override
-  String commentsAuthorFallback(String id) {
-    return 'مستخدم رقم $id';
-  }
+  String get commentsAuthorFallback => 'مستخدم';
 
   @override
   String get commentsLoadingLabel => 'جارٍ تحميل التعليقات';

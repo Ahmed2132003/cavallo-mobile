@@ -811,9 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentsLoadMore => 'Load more comments';
 
   @override
-  String commentsAuthorFallback(String id) {
-    return 'User #$id';
-  }
+  String get commentsAuthorFallback => 'User';
 
   @override
   String get commentsLoadingLabel => 'Loading comments';

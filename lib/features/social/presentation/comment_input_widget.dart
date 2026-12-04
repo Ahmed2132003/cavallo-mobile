@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n_context.dart';
 import '../../../core/l10n/rtl_helpers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/session_provider.dart';
 import '../data/social_interaction_repository_impl.dart';
 import 'comment_list_provider.dart';
 import 'content_interaction_key.dart';
@@ -60,7 +61,27 @@ class _CommentInputWidgetState extends ConsumerState<CommentInputWidget> {
             text: text,
           );
       if (!mounted) return;
-      ref.read(commentListProvider(_key).notifier).addCreated(created);
+      // Safety net: the create response normally carries user_public. If it
+      // does not, show the signed-in user's own name right away.
+      var comment = created;
+      if (comment.authorName.trim().isEmpty) {
+        var myName = '';
+        String? myAvatar;
+        try {
+          final me = ref.read(sessionProvider).value;
+          myName = me?.displayName.trim() ?? '';
+          myAvatar = me?.avatarUrl;
+        } catch (_) {
+          myName = '';
+        }
+        if (myName.isNotEmpty) {
+          comment = comment.copyWith(
+            authorName: myName,
+            authorAvatarUrl: myAvatar,
+          );
+        }
+      }
+      ref.read(commentListProvider(_key).notifier).addCreated(comment);
       ref.read(contentInteractionProvider(_key).notifier).recordNewComment();
       _controller.clear();
       setState(() => _sending = false);
