@@ -22,12 +22,15 @@
 /// scope.
 library;
 
+import '../../../core/widgets/gallery_image.dart';
+
 class PublicPost {
   const PublicPost({
     required this.id,
     required this.businessId,
     required this.caption,
     this.imageUrl,
+    this.images = const [],
     this.likesCount = 0,
     this.commentsCount = 0,
     this.sharesCount = 0,
@@ -47,6 +50,12 @@ class PublicPost {
   /// Nullable — `Post.image` is optional on the backend, same as the
   /// owner-facing `Post.imageUrl` (see that file's docstring).
   final String? imageUrl;
+
+  /// Gallery images ordered by position.
+  final List<GalleryImage> images;
+
+  /// Gallery urls, falling back to [imageUrl].
+  List<String> get imageUrls => galleryImageUrls(images, imageUrl);
 
   /// Denormalized counter from the backend (`Post.likes_count`).
   final int likesCount;
@@ -79,6 +88,7 @@ class PublicPost {
     int? businessId,
     String? caption,
     String? imageUrl,
+    List<GalleryImage>? images,
     int? likesCount,
     int? commentsCount,
     int? sharesCount,
@@ -93,6 +103,7 @@ class PublicPost {
       businessId: businessId ?? this.businessId,
       caption: caption ?? this.caption,
       imageUrl: imageUrl ?? this.imageUrl,
+      images: images ?? this.images,
       likesCount: likesCount ?? this.likesCount,
       commentsCount: commentsCount ?? this.commentsCount,
       sharesCount: sharesCount ?? this.sharesCount,
@@ -112,6 +123,7 @@ class PublicPost {
           other.businessId == businessId &&
           other.caption == caption &&
           other.imageUrl == imageUrl &&
+          galleryImagesEqual(other.images, images) &&
           other.likesCount == likesCount &&
           other.commentsCount == commentsCount &&
           other.sharesCount == sharesCount &&
@@ -127,6 +139,7 @@ class PublicPost {
     businessId,
     caption,
     imageUrl,
+    Object.hashAll(images),
     likesCount,
     commentsCount,
     sharesCount,

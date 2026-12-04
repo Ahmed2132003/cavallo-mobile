@@ -33,6 +33,7 @@
 ///   carries what a GET/detail response already includes.
 library;
 
+import '../../../core/widgets/gallery_image.dart';
 import 'product_variant_entity.dart';
 
 /// Mirrors `products.models.Product.currency`'s locked choice set
@@ -95,6 +96,7 @@ class Product {
     required this.price,
     required this.currency,
     this.imageUrl,
+    this.images = const [],
     this.isActive = true,
     this.variants = const [],
     this.createdAt,
@@ -121,6 +123,12 @@ class Product {
   /// is genuinely empty.
   final String? imageUrl;
 
+  /// Gallery images ordered by position.
+  final List<GalleryImage> images;
+
+  /// Gallery urls, falling back to [imageUrl].
+  List<String> get imageUrls => galleryImageUrls(images, imageUrl);
+
   final bool isActive;
 
   /// Read-only nested list. See this file's module docstring — variant
@@ -145,6 +153,7 @@ class Product {
     String? price,
     Currency? currency,
     String? imageUrl,
+    List<GalleryImage>? images,
     bool? isActive,
     List<ProductVariant>? variants,
     DateTime? createdAt,
@@ -160,6 +169,7 @@ class Product {
       price: price ?? this.price,
       currency: currency ?? this.currency,
       imageUrl: imageUrl ?? this.imageUrl,
+      images: images ?? this.images,
       isActive: isActive ?? this.isActive,
       variants: variants ?? this.variants,
       createdAt: createdAt ?? this.createdAt,
@@ -180,6 +190,7 @@ class Product {
           other.price == price &&
           other.currency == currency &&
           other.imageUrl == imageUrl &&
+          galleryImagesEqual(other.images, images) &&
           other.isActive == isActive &&
           _variantsEqual(other.variants, variants) &&
           other.createdAt == createdAt &&
@@ -204,6 +215,7 @@ class Product {
     price,
     currency,
     imageUrl,
+    Object.hashAll(images),
     isActive,
     Object.hashAll(variants),
     createdAt,

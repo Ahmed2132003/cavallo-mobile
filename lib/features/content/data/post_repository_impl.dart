@@ -25,7 +25,7 @@ import '../domain/post_entity.dart';
 import '../domain/post_repository.dart';
 import 'dtos/post_response_dto.dart';
 
-class PostRepositoryImpl implements PostRepository {
+class PostRepositoryImpl implements PostRepository, PostGalleryRepository {
   PostRepositoryImpl({required Dio dio}) : _dio = dio;
 
   final Dio _dio;
@@ -56,6 +56,58 @@ class PostRepositoryImpl implements PostRepository {
     return PostResponseDto.fromJson(response.data!).toEntity();
   }
 
+  @override
+  Future<Post> createPostWithImages({
+    required String caption,
+    List<File> imageFiles = const [],
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      _postsPath,
+      data: await _galleryBody({'caption': caption}, imageFiles, const []),
+    );
+
+    return PostResponseDto.fromJson(response.data!).toEntity();
+  }
+
+  @override
+  Future<Post> updatePost({
+    required int postId,
+    String? caption,
+    List<File> imageFiles = const [],
+    List<int> removeImageIds = const [],
+  }) async {
+    final fields = <String, dynamic>{if (caption != null) 'caption': caption};
+
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '$_postsPath$postId/',
+      data: await _galleryBody(fields, imageFiles, removeImageIds),
+    );
+
+    return PostResponseDto.fromJson(response.data!).toEntity();
+  }
+
+  /// Returns the plain map, or FormData when images are added or removed.
+  Future<Object> _galleryBody(
+    Map<String, dynamic> fields,
+    List<File> imageFiles,
+    List<int> removeImageIds,
+  ) async {
+    if (imageFiles.isEmpty && removeImageIds.isEmpty) return fields;
+    return FormData.fromMap({
+      ...fields.map((key, value) => MapEntry(key, value.toString())),
+      if (imageFiles.isNotEmpty)
+        'images': [
+          for (final file in imageFiles)
+            await MultipartFile.fromFile(
+              file.path,
+              filename: file.uri.pathSegments.last,
+            ),
+        ],
+      if (removeImageIds.isNotEmpty)
+        'remove_image_ids': removeImageIds.map((e) => e.toString()).toList(),
+    });
+  }
+
   /// Builds a [FormData] carrying every field in [fields] plus the
   /// image under the `image` key — matching
   /// `content.serializers.PostSerializer`'s field name exactly. Same
@@ -80,5 +132,10 @@ class PostRepositoryImpl implements PostRepository {
 /// Exposes [PostRepository] to the rest of the app via Riverpod, same
 /// pattern as `productRepositoryProvider`.
 final postRepositoryProvider = Provider<PostRepository>(
+  (ref) => PostRepositoryImpl(dio: ref.watch(dioClientProvider)),
+);
+
+/// Exposes the multi-image post writes.
+final postGalleryRepositoryProvider = Provider<PostGalleryRepository>(
   (ref) => PostRepositoryImpl(dio: ref.watch(dioClientProvider)),
 );

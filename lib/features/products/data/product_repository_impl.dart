@@ -57,7 +57,8 @@ import 'dtos/product_response_dto.dart';
 /// and this file's scope. No Flutter-side change is needed or
 /// appropriate here — once the backend serves a reachable URL, this
 /// same code renders it with no changes required.
-class ProductRepositoryImpl implements ProductRepository {
+class ProductRepositoryImpl
+    implements ProductRepository, ProductGalleryRepository {
   ProductRepositoryImpl({required Dio dio}) : _dio = dio;
 
   final Dio _dio;
@@ -137,6 +138,84 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<Product> createProductWithImages({
+    required int categoryId,
+    required String name,
+    required String description,
+    required String price,
+    required Currency currency,
+    List<File> imageFiles = const [],
+    bool isActive = true,
+  }) async {
+    final fields = <String, dynamic>{
+      'category': categoryId,
+      'name': name,
+      'description': description,
+      'price': price,
+      'currency': currency.toWire(),
+      'is_active': isActive,
+    };
+
+    final response = await _dio.post<Map<String, dynamic>>(
+      _productsPath,
+      data: await _galleryBody(fields, imageFiles, const []),
+    );
+
+    return ProductResponseDto.fromJson(response.data!).toEntity();
+  }
+
+  @override
+  Future<Product> updateProductWithImages({
+    required int productId,
+    int? categoryId,
+    String? name,
+    String? description,
+    String? price,
+    Currency? currency,
+    bool? isActive,
+    List<File> imageFiles = const [],
+    List<int> removeImageIds = const [],
+  }) async {
+    final fields = <String, dynamic>{
+      if (categoryId != null) 'category': categoryId,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (price != null) 'price': price,
+      if (currency != null) 'currency': currency.toWire(),
+      if (isActive != null) 'is_active': isActive,
+    };
+
+    final response = await _dio.patch<Map<String, dynamic>>(
+      _detailPath(productId),
+      data: await _galleryBody(fields, imageFiles, removeImageIds),
+    );
+
+    return ProductResponseDto.fromJson(response.data!).toEntity();
+  }
+
+  /// Returns the plain map, or FormData when images are added or removed.
+  Future<Object> _galleryBody(
+    Map<String, dynamic> fields,
+    List<File> imageFiles,
+    List<int> removeImageIds,
+  ) async {
+    if (imageFiles.isEmpty && removeImageIds.isEmpty) return fields;
+    return FormData.fromMap({
+      ...fields.map((key, value) => MapEntry(key, value.toString())),
+      if (imageFiles.isNotEmpty)
+        'images': [
+          for (final file in imageFiles)
+            await MultipartFile.fromFile(
+              file.path,
+              filename: file.uri.pathSegments.last,
+            ),
+        ],
+      if (removeImageIds.isNotEmpty)
+        'remove_image_ids': removeImageIds.map((e) => e.toString()).toList(),
+    });
+  }
+
+  @override
   Future<void> deleteProduct(int productId) async {
     await _dio.delete<void>(_detailPath(productId));
   }
@@ -172,5 +251,10 @@ class ProductRepositoryImpl implements ProductRepository {
 /// singleton/global, so it's overridable in tests and in this part's
 /// own screens.
 final productRepositoryProvider = Provider<ProductRepository>(
+  (ref) => ProductRepositoryImpl(dio: ref.watch(dioClientProvider)),
+);
+
+/// Exposes the multi-image product writes.
+final productGalleryRepositoryProvider = Provider<ProductGalleryRepository>(
   (ref) => ProductRepositoryImpl(dio: ref.watch(dioClientProvider)),
 );

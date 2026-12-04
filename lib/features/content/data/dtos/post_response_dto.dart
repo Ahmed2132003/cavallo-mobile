@@ -8,6 +8,7 @@
 /// `businessId`-only convention as `ProductResponseDto` (Part P-033).
 library;
 
+import '../../../../core/widgets/gallery_image.dart';
 import '../../domain/moderation_status.dart';
 import '../../domain/post_entity.dart';
 
@@ -17,6 +18,7 @@ class PostResponseDto {
     required this.business,
     required this.caption,
     required this.image,
+    this.images = const [],
     required this.status,
     required this.rejectionReason,
     required this.createdAt,
@@ -29,6 +31,7 @@ class PostResponseDto {
       business: json['business'] as int,
       caption: json['caption'] as String,
       image: json['image'] as String?,
+      images: parseGalleryImages(json['images']),
       status: json['status'] as String,
       rejectionReason: json['rejection_reason'] as String?,
       createdAt:
@@ -46,6 +49,7 @@ class PostResponseDto {
   final int business;
   final String caption;
   final String? image;
+  final List<GalleryImage> images;
   final String status;
   final String? rejectionReason;
   final DateTime? createdAt;
@@ -57,6 +61,7 @@ class PostResponseDto {
       businessId: business,
       caption: caption,
       imageUrl: image,
+      images: images,
       status: ModerationStatus.fromWire(status),
       rejectionReason: rejectionReason,
       createdAt: createdAt,

@@ -1,3 +1,4 @@
+import '../../../../core/widgets/gallery_image.dart';
 import '../../domain/product_entity.dart';
 import 'product_variant_dto.dart';
 
@@ -24,6 +25,7 @@ class ProductResponseDto {
     required this.price,
     required this.currency,
     required this.image,
+    this.images = const [],
     required this.isActive,
     required this.variants,
     required this.createdAt,
@@ -42,6 +44,7 @@ class ProductResponseDto {
       price: json['price'] as String,
       currency: json['currency'] as String,
       image: json['image'] as String?,
+      images: parseGalleryImages(json['images']),
       isActive: json['is_active'] as bool,
       variants:
           rawVariants
@@ -73,6 +76,7 @@ class ProductResponseDto {
 
   final String currency;
   final String? image;
+  final List<GalleryImage> images;
   final bool isActive;
   final List<ProductVariantDto> variants;
   final DateTime? createdAt;
@@ -91,6 +95,7 @@ class ProductResponseDto {
       price: price,
       currency: Currency.fromWire(currency),
       imageUrl: image,
+      images: images,
       isActive: isActive,
       variants: variants.map((v) => v.toEntity()).toList(),
       createdAt: createdAt,
