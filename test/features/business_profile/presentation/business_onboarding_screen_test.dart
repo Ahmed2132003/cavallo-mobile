@@ -192,6 +192,42 @@ void main() {
     );
   });
 
+  group('BusinessOnboardingScreen — phone follows the picked country', () {
+    testWidgets('default: EG initial country and 22 countries', (tester) async {
+      await tester.pumpWidget(_wrapWithRouter(_FakeBusinessProfileRepository()));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<IntlPhoneField>(find.byType(IntlPhoneField));
+      expect(field.initialCountryCode, 'EG');
+      expect(field.countries, isNotNull);
+      expect(field.countries!.length, 22);
+    });
+
+    testWidgets('picking SA makes SA the initial phone country', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrapWithRouter(_FakeBusinessProfileRepository()));
+      await tester.pumpAndSettle();
+
+      final picker = find.byKey(const Key('countryPicker_field'));
+      await tester.ensureVisible(picker);
+      await tester.pumpAndSettle();
+      await tester.tap(picker);
+      await tester.pumpAndSettle();
+      // SA is far down the list; the sheet list is lazy, so filter first.
+      await tester.enterText(
+        find.byKey(const Key('countryPicker_search')),
+        'Saudi',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('countryPicker_item_SA')));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<IntlPhoneField>(find.byType(IntlPhoneField));
+      expect(field.initialCountryCode, 'SA');
+    });
+  });
+
   group('BusinessOnboardingScreen — phone number validation', () {
     testWidgets(
       'a malformed phone number blocks submission with a validation '

@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/arab_phone_countries.dart';
 import '../../../core/widgets/country_picker_field.dart';
 import '../../../routing/route_names.dart';
 import '../domain/business_profile_entity.dart';
@@ -145,6 +146,12 @@ class _BusinessOnboardingScreenState
 
   /// ISO2 code chosen in [CountryPickerField]; `null` until the user picks.
   String? _country;
+
+  /// Part CT3: dial country of the phone field. Follows [_country] only
+  /// while the user has not typed any digits (see the comment above the
+  /// field); frozen once digits exist so they are never wiped.
+  String _phoneCountry = 'EG';
+  bool _phoneTyped = false;
 
   bool _isSubmitting = false;
 
@@ -383,6 +390,9 @@ class _BusinessOnboardingScreenState
                     onChanged:
                         (v) => setState(() {
                           _country = v;
+                          if (!_phoneTyped) {
+                            _phoneCountry = phoneInitialCountryCode(v);
+                          }
                           _countryError = null;
                         }),
                   ),
@@ -399,14 +409,24 @@ class _BusinessOnboardingScreenState
                     },
                   ),
                   const SizedBox(height: 16),
+                  // Part CT3: the dial-code selector is limited to the 22
+                  // Arab countries. `initialCountryCode` is only read when
+                  // the field is created, so the key carries the country
+                  // and a country change rebuilds the field. `_phoneCountry`
+                  // stops following the picked country once digits were
+                  // typed, so the key stays and nothing is wiped. The value
+                  // stays E.164 (`completeNumber`).
                   IntlPhoneField(
+                    key: ValueKey<String>('onboarding_phone_$_phoneCountry'),
+                    countries: kArabPhoneCountries,
                     decoration: InputDecoration(
                       labelText: context.l10n.bizFieldPhone,
                       border: const OutlineInputBorder(),
                     ),
-                    initialCountryCode: 'EG',
+                    initialCountryCode: _phoneCountry,
                     invalidNumberMessage: context.l10n.bizFieldPhoneInvalid,
                     onChanged: (phone) {
+                      _phoneTyped = phone.number.isNotEmpty;
                       _phoneNumber =
                           phone.number.isEmpty ? null : phone.completeNumber;
                     },
