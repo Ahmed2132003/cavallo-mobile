@@ -1,0 +1,68 @@
+{
+ "protocol": "MT-3T v1 (reused)",
+ "parts": [
+  {
+   "id": "CV00M",
+   "title": "Install the 3-tool system in cavallo-mobile (manual)",
+   "phase": 1,
+   "deps": []
+  },
+  {
+   "id": "CT2",
+   "title": "Country picker widget + business onboarding/edit",
+   "phase": 1,
+   "deps": [
+    "CV00M"
+   ]
+  },
+  {
+   "id": "CT3",
+   "title": "Customer profile country picker + phone country codes everywhere",
+   "phase": 1,
+   "deps": [
+    "CT2"
+   ]
+  },
+  {
+   "id": "IM4",
+   "title": "Mobile data layer: imageUrls for products and posts",
+   "phase": 1,
+   "deps": [
+    "CV00M"
+   ]
+  },
+  {
+   "id": "IM5",
+   "title": "Product form: multiple images",
+   "phase": 1,
+   "deps": [
+    "IM4"
+   ]
+  },
+  {
+   "id": "IM6",
+   "title": "Post form: multiple images",
+   "phase": 1,
+   "deps": [
+    "IM4"
+   ]
+  },
+  {
+   "id": "IM7",
+   "title": "Show all images: cards, details, saved, chat preview",
+   "phase": 1,
+   "deps": [
+    "IM5",
+    "IM6"
+   ]
+  },
+  {
+   "id": "CN2",
+   "title": "Comments: show the user name, not 'User #id'",
+   "phase": 1,
+   "deps": [
+    "CV00M"
+   ]
+  }
+ ]
+}
