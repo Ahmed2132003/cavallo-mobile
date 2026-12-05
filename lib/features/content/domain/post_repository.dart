@@ -40,3 +40,20 @@ abstract class PostRepository {
   /// `ProductRepository.createProduct`).
   Future<Post> createPost({required String caption, File? imageFile});
 }
+
+/// Multi-image post writes, separate so existing fakes keep compiling.
+abstract class PostGalleryRepository {
+  /// Creates a post with several images.
+  Future<Post> createPostWithImages({
+    required String caption,
+    List<File> imageFiles = const [],
+  });
+
+  /// Partially updates a post, adding and removing images.
+  Future<Post> updatePost({
+    required int postId,
+    String? caption,
+    List<File> imageFiles = const [],
+    List<int> removeImageIds = const [],
+  });
+}

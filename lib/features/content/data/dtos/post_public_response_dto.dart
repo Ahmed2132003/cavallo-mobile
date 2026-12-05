@@ -23,6 +23,7 @@
 /// but the backend is expected to always send all five now.
 library;
 
+import '../../../../core/widgets/gallery_image.dart';
 import '../../domain/public_post_entity.dart';
 
 class PostPublicResponseDto {
@@ -31,6 +32,7 @@ class PostPublicResponseDto {
     required this.business,
     required this.caption,
     required this.image,
+    this.images = const [],
     required this.likesCount,
     required this.commentsCount,
     required this.sharesCount,
@@ -47,6 +49,7 @@ class PostPublicResponseDto {
       business: json['business'] as int,
       caption: json['caption'] as String,
       image: json['image'] as String?,
+      images: parseGalleryImages(json['images']),
       likesCount: (json['likes_count'] as int?) ?? 0,
       commentsCount: (json['comments_count'] as int?) ?? 0,
       sharesCount: (json['shares_count'] as int?) ?? 0,
@@ -69,6 +72,7 @@ class PostPublicResponseDto {
   final int business;
   final String caption;
   final String? image;
+  final List<GalleryImage> images;
   final int likesCount;
   final int commentsCount;
   final int sharesCount;
@@ -86,6 +90,7 @@ class PostPublicResponseDto {
       businessId: business,
       caption: caption,
       imageUrl: image,
+      images: images,
       likesCount: likesCount,
       commentsCount: commentsCount,
       sharesCount: sharesCount,

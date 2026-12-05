@@ -21,6 +21,7 @@
 ///   `content.serializers._get_rejection_reason()`.
 library;
 
+import '../../../core/widgets/gallery_image.dart';
 import 'moderation_status.dart';
 
 class Post {
@@ -30,6 +31,7 @@ class Post {
     required this.caption,
     required this.status,
     this.imageUrl,
+    this.images = const [],
     this.rejectionReason,
     this.createdAt,
     this.updatedAt,
@@ -46,6 +48,12 @@ class Post {
   /// is genuinely empty (`Post.image` is optional on both read/write).
   final String? imageUrl;
 
+  /// Gallery images ordered by position.
+  final List<GalleryImage> images;
+
+  /// Gallery urls, falling back to [imageUrl].
+  List<String> get imageUrls => galleryImageUrls(images, imageUrl);
+
   final ModerationStatus status;
 
   /// Non-null only when [status] is [ModerationStatus.rejected].
@@ -59,6 +67,7 @@ class Post {
     int? businessId,
     String? caption,
     String? imageUrl,
+    List<GalleryImage>? images,
     ModerationStatus? status,
     String? rejectionReason,
     DateTime? createdAt,
@@ -69,6 +78,7 @@ class Post {
       businessId: businessId ?? this.businessId,
       caption: caption ?? this.caption,
       imageUrl: imageUrl ?? this.imageUrl,
+      images: images ?? this.images,
       status: status ?? this.status,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       createdAt: createdAt ?? this.createdAt,
@@ -84,6 +94,7 @@ class Post {
           other.businessId == businessId &&
           other.caption == caption &&
           other.imageUrl == imageUrl &&
+          galleryImagesEqual(other.images, images) &&
           other.status == status &&
           other.rejectionReason == rejectionReason &&
           other.createdAt == createdAt &&
@@ -95,6 +106,7 @@ class Post {
     businessId,
     caption,
     imageUrl,
+    Object.hashAll(images),
     status,
     rejectionReason,
     createdAt,

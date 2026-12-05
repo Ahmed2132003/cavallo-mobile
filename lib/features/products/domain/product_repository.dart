@@ -71,6 +71,33 @@ abstract class ProductRepository {
   Future<void> deleteProduct(int productId);
 }
 
+/// Multi-image product writes, separate so existing fakes keep compiling.
+abstract class ProductGalleryRepository {
+  /// Creates a product with several images.
+  Future<Product> createProductWithImages({
+    required int categoryId,
+    required String name,
+    required String description,
+    required String price,
+    required Currency currency,
+    List<File> imageFiles = const [],
+    bool isActive = true,
+  });
+
+  /// Partially updates a product, adding and removing images.
+  Future<Product> updateProductWithImages({
+    required int productId,
+    int? categoryId,
+    String? name,
+    String? description,
+    String? price,
+    Currency? currency,
+    bool? isActive,
+    List<File> imageFiles = const [],
+    List<int> removeImageIds = const [],
+  });
+}
+
 /// Part P-032B scope: the separate write path for a Product's variants,
 /// scoped under `/api/v1/products/<product_pk>/variants/...`. Kept as
 /// its own contract (not folded into [ProductRepository]) because it
