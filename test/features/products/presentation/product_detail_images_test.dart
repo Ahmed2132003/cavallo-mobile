@@ -93,7 +93,7 @@ void main() {
       );
       await tester.drag(pager, const Offset(-300, 0));
       await tester.pumpAndSettle();
-      expect(tester.widget<PageView>(pager).controller.page, 1);
+      expect(tester.widget<PageView>(pager).controller?.page, 1);
     });
 
     testWidgets('1 image: no dots', (tester) async {

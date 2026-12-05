@@ -81,12 +81,12 @@ void main() {
 
       expect(_dots(), findsNWidgets(3));
       expect(_pageCount(tester), 3);
-      expect(tester.widget<PageView>(_pagerFinder()).controller.page, 0);
+      expect(tester.widget<PageView>(_pagerFinder()).controller?.page, 0);
 
       await tester.drag(_pagerFinder(), const Offset(-300, 0));
       await tester.pumpAndSettle();
 
-      expect(tester.widget<PageView>(_pagerFinder()).controller.page, 1);
+      expect(tester.widget<PageView>(_pagerFinder()).controller?.page, 1);
     });
 
     testWidgets('exactly 1 image: no dots', (tester) async {
