@@ -65,11 +65,7 @@ class PostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = context.appColors;
     final TextTheme text = Theme.of(context).textTheme;
-    final String? imageUrl = post.imageUrl;
-    final List<String> imageUrls =
-        (imageUrl == null || imageUrl.isEmpty)
-            ? const <String>[]
-            : <String>[imageUrl];
+    final List<String> imageUrls = post.imageUrls;
     final DateTime? createdAt = post.createdAt;
 
     return GestureDetector(

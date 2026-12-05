@@ -333,7 +333,7 @@ class _ProductViewState extends ConsumerState<_ProductView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ProductImage(imageUrl: product.imageUrl, label: product.name),
+          _ProductImage(imageUrls: product.imageUrls, label: product.name),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
             child: Column(
@@ -437,23 +437,23 @@ class _ProductViewState extends ConsumerState<_ProductView> {
   }
 }
 
-/// The product's single primary image (the backend has one `image`
-/// field, not a gallery — Part P-032), full width in a fixed 1:1 frame so
-/// the page never jumps while it loads. Falls back to a neutral
-/// placeholder when there is no image; [MediaCarousel] handles load and
-/// error states for a real URL and shows page dots only for 2+ images.
+/// The product's image gallery (Part IM7): [imageUrls] is the gallery from
+/// `Product.imageUrls` (it falls back to the single legacy image), shown
+/// full width in a fixed 1:1 frame so the page never jumps while it loads.
+/// An empty list shows a neutral inventory placeholder; otherwise
+/// [MediaCarousel] swipes through the images, handles load and error states,
+/// and shows page dots only for 2+ images.
 class _ProductImage extends StatelessWidget {
-  const _ProductImage({required this.imageUrl, required this.label});
+  const _ProductImage({required this.imageUrls, required this.label});
 
-  final String? imageUrl;
+  final List<String> imageUrls;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = context.appColors;
-    final url = imageUrl;
 
-    if (url == null || url.isEmpty) {
+    if (imageUrls.isEmpty) {
       return AspectRatio(
         aspectRatio: 1,
         child: Container(
@@ -469,7 +469,7 @@ class _ProductImage extends StatelessWidget {
     }
 
     return MediaCarousel(
-      imageUrls: [url],
+      imageUrls: imageUrls,
       aspectRatio: 1,
       semanticLabel: label,
     );

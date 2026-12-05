@@ -7,6 +7,7 @@ import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/loading_indicator.dart';
+import '../../../core/widgets/media_carousel.dart';
 import '../../social/presentation/comments_section.dart';
 import '../../social/presentation/content_action_row.dart';
 import '../../social/presentation/content_overflow_menu.dart';
@@ -153,7 +154,7 @@ class _PostDetailViewState extends State<_PostDetailView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _PostDetailImage(imageUrl: post.imageUrl),
+          MediaCarousel(imageUrls: post.imageUrls, aspectRatio: 1),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -188,45 +189,6 @@ class _PostDetailViewState extends State<_PostDetailView> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Larger, full-width version of `PostCard`'s `_PostImage` (STEP 2) —
-/// same neutral-fallback convention, deliberately duplicated rather than
-/// shared (this project's `_ProductThumbnail` precedent for local,
-/// per-screen duplication). Uses a 1:1 aspect ratio (vs. the card's 4:3)
-/// since this is the primary, full-screen view of the image rather than a
-/// compact list thumbnail.
-class _PostDetailImage extends StatelessWidget {
-  const _PostDetailImage({required this.imageUrl});
-
-  final String? imageUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final surface = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final url = imageUrl;
-
-    Widget placeholder(IconData icon) => Container(
-      color: surface,
-      alignment: Alignment.center,
-      child: Icon(icon, size: 56),
-    );
-
-    return AspectRatio(
-      aspectRatio: 1,
-      child:
-          (url == null || url.isEmpty)
-              ? placeholder(Icons.image_outlined)
-              : Image.network(
-                url,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                errorBuilder:
-                    (context, error, stackTrace) =>
-                        placeholder(Icons.broken_image_outlined),
-              ),
     );
   }
 }
