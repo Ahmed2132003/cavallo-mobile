@@ -12,7 +12,6 @@ import 'package:social_commerce_app/features/products/data/product_repository_im
 import 'package:social_commerce_app/features/products/data/product_variant_repository_impl.dart';
 import 'package:social_commerce_app/features/products/domain/product_entity.dart';
 import 'package:social_commerce_app/features/products/domain/product_repository.dart';
-import 'package:social_commerce_app/features/products/domain/product_variant_entity.dart';
 import 'package:social_commerce_app/features/products/presentation/product_form_screen.dart';
 
 Product _product({int id = 42, List<GalleryImage> images = const []}) =>
