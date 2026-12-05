@@ -39,3 +39,6 @@ golden_recon.txt
 *.bak_*
 # Test APKs built by scripts/build_test_apk.ps1
 /dist/
+
+# Part-workflow handoff files (Claude answers, apply errors)
+handoff/

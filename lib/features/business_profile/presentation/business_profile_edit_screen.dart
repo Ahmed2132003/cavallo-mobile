@@ -7,6 +7,8 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/arab_phone_countries.dart';
+import '../../../core/widgets/country_picker_field.dart';
 import '../../../routing/route_names.dart';
 import '../domain/business_profile_entity.dart';
 import '../domain/business_profile_repository.dart';
@@ -264,7 +266,6 @@ class _BusinessProfileEditFormState
     extends ConsumerState<_BusinessProfileEditForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _businessNameController;
-  late final TextEditingController _countryController;
   late final TextEditingController _cityController;
   late final TextEditingController _descriptionController;
 
@@ -276,6 +277,22 @@ class _BusinessProfileEditFormState
   /// every keystroke, the same way the onboarding screen does it.
   String? _phoneNumber;
   int? _categoryId;
+
+  /// Country as stored (ISO2 after CT1), or `null` when the profile has none
+  /// and the user has not picked one yet. Set only from [CountryPickerField].
+  String? _country;
+
+  /// Part CT3: dial country for a phone field that starts empty. Follows
+  /// [_country] only while the user has not typed digits.
+  String _phoneCountry = 'EG';
+  bool _phoneTyped = false;
+
+  bool get _hasStoredPhone =>
+      (widget.profile.phoneNumber ?? '').trim().isNotEmpty;
+
+  /// A stored number whose dial code is one of the 22 countries.
+  bool get _storedPhoneSupported =>
+      _hasStoredPhone && isArabPhoneNumber(widget.profile.phoneNumber);
 
   bool _isSubmitting = false;
 
@@ -302,7 +319,8 @@ class _BusinessProfileEditFormState
     super.initState();
     final profile = widget.profile;
     _businessNameController = TextEditingController(text: profile.businessName);
-    _countryController = TextEditingController(text: profile.country);
+    _country = profile.country.isEmpty ? null : profile.country;
+    _phoneCountry = phoneInitialCountryCode(_country);
     _cityController = TextEditingController(text: profile.city);
     _descriptionController = TextEditingController(text: profile.description);
     _businessType = profile.businessType;
@@ -313,7 +331,6 @@ class _BusinessProfileEditFormState
   @override
   void dispose() {
     _businessNameController.dispose();
-    _countryController.dispose();
     _cityController.dispose();
     _descriptionController.dispose();
     super.dispose();
@@ -337,14 +354,20 @@ class _BusinessProfileEditFormState
     // RegisterScreen/BusinessOnboardingScreen.
     setState(_clearBackendErrors);
 
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    // Country is picked in CountryPickerField (not a Form field), so its
+    // "required" check lives here, next to the Form validation.
+    final formValid = _formKey.currentState?.validate() ?? false;
+    if (_country == null) {
+      setState(() => _countryError = context.l10n.validationCountryRequired);
+    }
+    if (!formValid || _country == null) {
       return;
     }
 
     final original = widget.profile;
 
     final businessName = _businessNameController.text.trim();
-    final country = _countryController.text.trim();
+    final country = _country;
     final city = _cityController.text.trim();
     final description = _descriptionController.text.trim();
 
@@ -518,16 +541,17 @@ class _BusinessProfileEditFormState
                 ),
               ],
               const SizedBox(height: 16),
-              AppTextField(
-                label: context.l10n.searchFilterCountry,
-                controller: _countryController,
-                validator: (value) {
-                  if (_countryError != null) return _countryError;
-                  if ((value ?? '').trim().isEmpty) {
-                    return context.l10n.validationCountryRequired;
-                  }
-                  return null;
-                },
+              CountryPickerField(
+                value: _country,
+                errorText: _countryError,
+                onChanged:
+                    (v) => setState(() {
+                      _country = v;
+                      if (!_phoneTyped) {
+                        _phoneCountry = phoneInitialCountryCode(v);
+                      }
+                      _countryError = null;
+                    }),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -559,20 +583,40 @@ class _BusinessProfileEditFormState
               // before passing it — flag it back rather than changing
               // the entity/repository contract, which is confirmed
               // correct.
-              IntlPhoneField(
-                key: const ValueKey('business_profile_edit_phone_field'),
-                initialValue: widget.profile.phoneNumber,
-                initialCountryCode:
-                    widget.profile.phoneNumber == null ? 'EG' : null,
-                decoration: InputDecoration(
-                  labelText: context.l10n.bizFieldPhone,
-                  border: const OutlineInputBorder(),
+              // Part CT3: the selector is limited to the 22 Arab countries.
+              // Stored Arab number: shown via `initialValue` as before. Stored
+              // number with another dial code: NOT passed to the field
+              // (initial country 'EG'); `_phoneNumber` keeps the stored value
+              // until the user types. No stored number: the initial dial
+              // country follows `_country` until digits are typed. The
+              // wrapper key rebuilds the field when that country changes; the
+              // field itself keeps its original key.
+              KeyedSubtree(
+                key: ValueKey<String>(
+                  _hasStoredPhone
+                      ? 'business_profile_edit_phone_stored'
+                      : 'business_profile_edit_phone_$_phoneCountry',
                 ),
-                invalidNumberMessage: context.l10n.bizFieldPhoneInvalid,
-                onChanged: (phone) {
-                  _phoneNumber =
-                      phone.number.isEmpty ? null : phone.completeNumber;
-                },
+                child: IntlPhoneField(
+                  key: const ValueKey('business_profile_edit_phone_field'),
+                  countries: kArabPhoneCountries,
+                  initialValue:
+                      _storedPhoneSupported ? widget.profile.phoneNumber : null,
+                  initialCountryCode:
+                      _storedPhoneSupported
+                          ? null
+                          : (_hasStoredPhone ? 'EG' : _phoneCountry),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.bizFieldPhone,
+                    border: const OutlineInputBorder(),
+                  ),
+                  invalidNumberMessage: context.l10n.bizFieldPhoneInvalid,
+                  onChanged: (phone) {
+                    _phoneTyped = phone.number.isNotEmpty;
+                    _phoneNumber =
+                        phone.number.isEmpty ? null : phone.completeNumber;
+                  },
+                ),
               ),
               if (_phoneNumberError != null) ...[
                 const SizedBox(height: 4),

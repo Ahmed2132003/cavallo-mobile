@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_shimmer_box.dart';
+import '../../../core/widgets/country_picker_field.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/featured_badge.dart';
@@ -366,7 +367,13 @@ class _ProfileHeader extends ConsumerWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  l10n.profileLocation(profile.city, profile.country),
+                  l10n.profileLocation(
+                    profile.city,
+                    countryDisplayName(
+                      profile.country,
+                      Localizations.localeOf(context),
+                    ),
+                  ),
                   style: text.bodyMedium?.copyWith(color: colors.textSecondary),
                 ),
               ),
@@ -799,7 +806,13 @@ class _InfoTab extends StatelessWidget {
           _InfoRow(
             icon: Icons.location_on_outlined,
             label: l10n.profileInfoLocation,
-            value: l10n.profileLocation(profile.city, profile.country),
+            value: l10n.profileLocation(
+              profile.city,
+              countryDisplayName(
+                profile.country,
+                Localizations.localeOf(context),
+              ),
+            ),
           ),
           if (phone != null && phone.isNotEmpty)
             _InfoRow(
