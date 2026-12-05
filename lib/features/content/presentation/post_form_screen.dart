@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_context.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/multi_image_picker.dart';
 import 'own_content_provider.dart';
 import '../../subscriptions/domain/storage_quota_error.dart';
 import '../../subscriptions/presentation/providers/subscription_providers.dart';
@@ -59,7 +60,12 @@ import '../../../core/widgets/cavallo_app_bar.dart';
 /// `true`. `ContentListScreen`'s own `onCreatePost` callback (Part
 /// P-044 STEP 5) is exactly that seam.
 class PostFormScreen extends ConsumerStatefulWidget {
-  const PostFormScreen({super.key});
+  /// Part IM6: up to 10 images via [MultiImagePicker]; this supersedes the
+  /// single-image upload notes above.
+  const PostFormScreen({super.key, this.imagePicker});
+
+  /// Tests inject this; the default uses `pickMultiImage(imageQuality: 85)`.
+  final Future<List<XFile>> Function()? imagePicker;
 
   @override
   ConsumerState<PostFormScreen> createState() => _PostFormScreenState();
@@ -69,7 +75,19 @@ class _PostFormScreenState extends ConsumerState<PostFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _captionController = TextEditingController();
 
-  File? _imageFile;
+  static const int _maxImages = 10;
+  static const _imageStrings = {
+    'ar': {
+      'maxImages': 'يمكنك إضافة 10 صور كحد أقصى.',
+      'remove': 'إزالة الصورة',
+    },
+    'en': {
+      'maxImages': 'You can add at most 10 images.',
+      'remove': 'Remove image',
+    },
+  };
+
+  List<File> _images = [];
   bool _isSubmitting = false;
 
   /// Backend-driven, field-specific error text — set only from a
@@ -89,17 +107,30 @@ class _PostFormScreenState extends ConsumerState<PostFormScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-    if (picked == null) return;
-    setState(() => _imageFile = File(picked.path));
+  String _imageText(String key) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return (_imageStrings[lang] ?? _imageStrings['en']!)[key]!;
   }
 
-  void _removeImage() {
-    setState(() => _imageFile = null);
+  Future<void> _pickImages() async {
+    final Future<List<XFile>> Function() picker =
+        widget.imagePicker ??
+        (() => ImagePicker().pickMultiImage(imageQuality: 85));
+    final picked = await picker();
+    if (!mounted || picked.isEmpty) return;
+    final room = _maxImages - _images.length;
+    setState(() {
+      _imageError = picked.length > room ? _imageText('maxImages') : null;
+      _images = [..._images, ...picked.take(room).map((x) => File(x.path))];
+    });
+  }
+
+  void _removeImage(int index) {
+    if (_isSubmitting) return;
+    setState(() {
+      _images = [..._images]..removeAt(index);
+      _imageError = null;
+    });
   }
 
   Future<void> _submit() async {
@@ -116,12 +147,16 @@ class _PostFormScreenState extends ConsumerState<PostFormScreen> {
     setState(() => _isSubmitting = true);
 
     try {
-      await ref
-          .read(ownContentProvider.notifier)
-          .createPost(
-            caption: _captionController.text.trim(),
-            imageFile: _imageFile,
-          );
+      final notifier = ref.read(ownContentProvider.notifier);
+      final caption = _captionController.text.trim();
+      if (_images.isEmpty) {
+        await notifier.createPost(caption: caption);
+      } else {
+        await notifier.createPostWithImages(
+          caption: caption,
+          imageFiles: List.of(_images),
+        );
+      }
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -144,7 +179,8 @@ class _PostFormScreenState extends ConsumerState<PostFormScreen> {
         switch (failure) {
           case ValidationFailure(:final fields):
             _captionError = fields['caption']?.join(' ');
-            _imageError = fields['image']?.join(' ');
+            final imageErrors = [...?fields['image'], ...?fields['images']];
+            _imageError = imageErrors.isEmpty ? null : imageErrors.join(' ');
             if (_captionError == null && _imageError == null) {
               _generalError = failure.message;
             }
@@ -164,67 +200,21 @@ class _PostFormScreenState extends ConsumerState<PostFormScreen> {
   }
 
   Widget _buildImagePicker(BuildContext context) {
-    final theme = Theme.of(context);
-    const previewSize = 160.0;
-
-    Widget preview;
-    if (_imageFile != null) {
-      preview = ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.file(
-          _imageFile!,
-          width: previewSize,
-          height: previewSize,
-          fit: BoxFit.cover,
-        ),
-      );
-    } else {
-      preview = Container(
-        width: previewSize,
-        height: previewSize,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Icon(Icons.add_a_photo_outlined),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(context.l10n.contentFormImageLabel),
         const SizedBox(height: 8),
-        preview,
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            TextButton.icon(
-              key: const Key('postForm_pickImageButton'),
-              onPressed: _isSubmitting ? null : _pickImage,
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(
-                _imageFile == null
-                    ? context.l10n.contentFormChooseImage
-                    : context.l10n.contentFormChangeImage,
-              ),
-            ),
-            if (_imageFile != null)
-              TextButton(
-                key: const Key('postForm_removeImageButton'),
-                onPressed: _isSubmitting ? null : _removeImage,
-                child: Text(context.l10n.commonRemove),
-              ),
-          ],
+        MultiImagePicker(
+          keyPrefix: 'postForm',
+          files: _images,
+          maxImages: _maxImages,
+          onAdd: _isSubmitting ? null : _pickImages,
+          onRemove: _removeImage,
+          errorText: _imageError,
+          addLabel: context.l10n.contentFormChooseImage,
+          removeTooltip: _imageText('remove'),
         ),
-        if (_imageError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              _imageError!,
-              style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
-            ),
-          ),
       ],
     );
   }
