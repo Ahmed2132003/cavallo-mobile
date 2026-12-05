@@ -314,7 +314,19 @@ void main() {
       await tester.pumpAndSettle();
 
       await _fillRequiredFields(tester);
-      await tester.tap(find.text('Factory'));
+      // The form is taller than the 800x600 test surface, and filling
+      // the fields scrolls the business-type row above the top of the
+      // viewport, so a bare tap() lands on the AppBar instead of the
+      // segment. Scroll it back into view first (the same harness fix
+      // as _tapCompleteProfile), and scope the finder to the
+      // SegmentedButton so no other "Factory" text can match.
+      final factorySegment = find.descendant(
+        of: find.byType(SegmentedButton<BusinessType>),
+        matching: find.text('Factory'),
+      );
+      await tester.ensureVisible(factorySegment);
+      await tester.pumpAndSettle();
+      await tester.tap(factorySegment);
       await tester.pumpAndSettle();
 
       await _tapCompleteProfile(tester);
