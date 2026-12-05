@@ -20,9 +20,8 @@ import 'content_overflow_menu.dart';
 /// instead of a spinner, every text from the ARB files. No provider, repository
 /// or callback changed.
 ///
-/// KNOWN GAP: the backend `user` field is a bare id (no username/avatar), so
-/// authors render as "User #id" with the neutral avatar until a backend part
-/// adds an author object.
+/// The author name and avatar come from the backend `user_public` object; the
+/// plain "User" fallback shows only when the name is empty.
 class CommentListWidget extends ConsumerStatefulWidget {
   const CommentListWidget({
     super.key,
@@ -174,7 +173,8 @@ class _CommentTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final l10n = context.l10n;
-    final author = l10n.commentsAuthorFallback(comment.userId.toString());
+    final name = comment.authorName.trim();
+    final author = name.isNotEmpty ? name : l10n.commentsAuthorFallback;
     final time = AppFormatters(l10n).relativeTime(comment.createdAt);
     final metaStyle = theme.textTheme.labelSmall?.copyWith(
       color: colors.textSecondary,
@@ -185,7 +185,12 @@ class _CommentTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(size: 36, semanticLabel: author),
+          AppAvatar(
+            size: 36,
+            imageUrl: comment.authorAvatarUrl,
+            name: name.isNotEmpty ? name : null,
+            semanticLabel: author,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

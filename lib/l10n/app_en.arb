@@ -1014,14 +1014,9 @@
   "@commentsLoadMore": {
     "description": "Button that loads the next page of comments."
   },
-  "commentsAuthorFallback": "User #{id}",
+  "commentsAuthorFallback": "User",
   "@commentsAuthorFallback": {
-    "description": "Author name of a comment while the backend gives only the user id. id is the user id.",
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
+    "description": "Author name of a comment when the backend sends no display name."
   },
   "commentsLoadingLabel": "Loading comments",
   "@commentsLoadingLabel": {
