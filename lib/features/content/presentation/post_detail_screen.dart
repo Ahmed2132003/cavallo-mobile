@@ -8,6 +8,8 @@ import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/media_carousel.dart';
+import '../../analytics_tracking/data/view_event_tracker.dart';
+import '../../analytics_tracking/presentation/view_tracking_scope.dart';
 import '../../social/presentation/comments_section.dart';
 import '../../social/presentation/content_action_row.dart';
 import '../../social/presentation/content_overflow_menu.dart';
@@ -78,7 +80,13 @@ class PostDetailScreen extends ConsumerWidget {
                 ],
       ),
       body: switch (postAsync) {
-        AsyncData(value: final PublicPost post) => _PostDetailView(post: post),
+        // Part AN1: one post view per screen open.
+        AsyncData(value: final PublicPost post) => ViewTrackingScope(
+          key: ValueKey('view-post-${post.id}'),
+          targetType: ViewTargetType.post,
+          targetId: post.id,
+          child: _PostDetailView(post: post),
+        ),
         AsyncData(value: null) => const _NotFoundView(),
         AsyncError(:final error) => _LoadErrorView(error: error, id: id),
         _ => const LoadingIndicator(),

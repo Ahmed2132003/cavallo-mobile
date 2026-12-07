@@ -11,6 +11,8 @@ import '../../../core/widgets/cavallo_app_bar.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/loading_indicator.dart';
+import '../../analytics_tracking/data/view_event_tracker.dart';
+import '../../analytics_tracking/presentation/reel_watch_reporter.dart';
 import '../../business_profile/presentation/business_profile_public_provider.dart';
 import '../../social/presentation/comments_section.dart';
 import '../../social/presentation/content_action_row.dart';
@@ -99,12 +101,16 @@ class ReelPlayerArgs {
     required this.isActive,
     required this.muted,
     required this.onRefreshUrl,
+    required this.onPosition,
   });
 
   final PublicReel reel;
   final bool isActive;
   final bool muted;
   final Future<String?> Function() onRefreshUrl;
+
+  /// Playback position ticks, for the reel view tracking (Part AN1).
+  final ValueChanged<Duration> onPosition;
 }
 
 typedef ReelPlayerBuilder =
@@ -120,6 +126,7 @@ final reelPlayerBuilderProvider = Provider<ReelPlayerBuilder>((ref) {
     isActive: args.isActive,
     muted: args.muted,
     onRefreshUrl: args.onRefreshUrl,
+    onPosition: args.onPosition,
   );
 });
 
@@ -349,6 +356,24 @@ class _ReelPageState extends ConsumerState<_ReelPage>
     with AutomaticKeepAliveClientMixin {
   bool _captionExpanded = false;
 
+  /// Part AN1: counts this reel's view once it has been watched for the
+  /// minimum watch time. One event per open: the flag is reset whenever
+  /// this page becomes the active one again.
+  late final ReelWatchReporter _watchReporter = ReelWatchReporter(
+    reelId: widget.reel.id,
+    record: (int watchMs) => ref
+        .read(viewEventTrackerProvider)
+        .recordReelWatch(reelId: widget.reel.id, watchMs: watchMs),
+  );
+
+  @override
+  void didUpdateWidget(covariant _ReelPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _watchReporter.reset();
+    }
+  }
+
   // Keeps the page (and its like/save state) alive while scrolled away. The
   // video controller itself is disposed by the player when the page becomes
   // inactive.
@@ -397,6 +422,7 @@ class _ReelPageState extends ConsumerState<_ReelPage>
             isActive: widget.isActive,
             muted: widget.muted,
             onRefreshUrl: widget.onRefreshUrl,
+            onPosition: _watchReporter.onPosition,
           ),
         ),
         Positioned(

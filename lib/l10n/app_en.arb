@@ -2685,6 +2685,11 @@
     "placeholders": { "date": { "type": "String" } }
   },
   "biPeriodNote": "Dates are in UTC. Today is not included because it has no daily rollup yet.",
+  "biPeriodNoteComplete": "Dates are in UTC. The range runs through {date}.",
+  "@biPeriodNoteComplete": {
+    "description": "The last day the numbers cover, once every day in the range has a rollup.",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "biPeriodRange": "{start} to {end}",
   "@biPeriodRange": {
     "description": "The selected period: first and last day, already formatted.",

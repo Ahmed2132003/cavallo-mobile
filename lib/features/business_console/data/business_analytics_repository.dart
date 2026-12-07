@@ -268,10 +268,12 @@ class BusinessAnalyticsRepositoryImpl implements BusinessAnalyticsRepository {
       throw ArgumentError.value(top, 'top', 'must be 1..$maxTop.');
     }
     return _guard(() async {
-      // date_to is ALWAYS sent: the server's own default is its local "today".
+      // date_to is ALWAYS sent: the server's own default is its local
+      // "today", so a `period=` window (which ends at the last rolled-up
+      // day) would run a day behind the views sections here.
       final Map<String, dynamic> json = await _get(
         ordersSummaryPath(businessId),
-        <String, dynamic>{...period.queryParameters, 'top': top},
+        <String, dynamic>{...period.explicitDateParameters, 'top': top},
       );
       return OrdersSummaryDto.parse(json);
     });

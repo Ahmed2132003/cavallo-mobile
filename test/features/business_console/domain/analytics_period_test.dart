@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:social_commerce_app/features/business_console/domain/analytics_period.dart';
 
 /// Part BI-04: the ONE period shared by every section. Rolling presets end
-/// YESTERDAY (UTC); all "today" maths uses the UTC date of the injected clock;
-/// the app always sends date_from + date_to (never `period=`).
+/// YESTERDAY (UTC) in the local value; all "today" maths uses the UTC date of
+/// the injected clock; last7/last30/last90 are sent as `period=`, everything
+/// else as date_from + date_to.
 void main() {
   // 2026-10-15 12:00 UTC.
   final DateTime now = DateTime.utc(2026, 10, 15, 12);
@@ -249,23 +250,51 @@ void main() {
   });
 
   group('query parameters and equality', () {
-    test('always date_from + date_to, never `period`', () {
-      for (final AnalyticsPreset preset in <AnalyticsPreset>[
-        AnalyticsPreset.last7,
-        AnalyticsPreset.last14,
-        AnalyticsPreset.last30,
-        AnalyticsPreset.last90,
-        AnalyticsPreset.thisMonth,
-        AnalyticsPreset.previousMonth,
-      ]) {
-        final Map<String, String> q = resolve(preset).queryParameters;
-        expect(q.keys.toSet(), <String>{'date_from', 'date_to'},
-            reason: preset.name);
+    test('last7/last30/last90 send period=, the others send dates', () {
+      const Map<AnalyticsPreset, String> serverPeriods =
+          <AnalyticsPreset, String>{
+            AnalyticsPreset.last7: '7d',
+            AnalyticsPreset.last30: '30d',
+            AnalyticsPreset.last90: '90d',
+          };
+      for (final AnalyticsPreset preset in AnalyticsPreset.values) {
+        final AnalyticsPeriod p = preset == AnalyticsPreset.custom
+            ? AnalyticsPeriod.resolve(
+                AnalyticsPreset.custom,
+                now: now,
+                customFrom: DateTime.utc(2026, 10, 1),
+                customTo: DateTime.utc(2026, 10, 7),
+              )
+            : resolve(preset);
+        final String? server = serverPeriods[preset];
+        if (server == null) {
+          expect(p.serverPeriod, isNull, reason: preset.name);
+          expect(p.queryParameters.keys.toSet(),
+              <String>{'date_from', 'date_to'},
+              reason: preset.name);
+          expect(p.queryParameters, p.explicitDateParameters,
+              reason: preset.name);
+        } else {
+          expect(p.serverPeriod, server, reason: preset.name);
+          expect(p.queryParameters, <String, String>{'period': server},
+              reason: preset.name);
+        }
       }
     });
 
+    test('orders-summary keeps explicit dates for a period= preset', () {
+      final Map<String, String> q =
+          resolve(AnalyticsPreset.last7).explicitDateParameters;
+
+      expect(q, <String, String>{
+        'date_from': '2026-10-08',
+        'date_to': '2026-10-14',
+      });
+    });
+
     test('dates are formatted YYYY-MM-DD with zero padding', () {
-      final Map<String, String> q = resolve(AnalyticsPreset.last7).queryParameters;
+      final Map<String, String> q =
+          resolve(AnalyticsPreset.last7).explicitDateParameters;
 
       expect(q['date_from'], '2026-10-08');
       expect(q['date_to'], '2026-10-14');

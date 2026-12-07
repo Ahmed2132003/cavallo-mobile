@@ -2500,6 +2500,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biPeriodNote => 'Dates are in UTC. Today is not included because it has no daily rollup yet.';
 
   @override
+  String biPeriodNoteComplete(String date) {
+    return 'Dates are in UTC. The range runs through $date.';
+  }
+
+  @override
   String biPeriodRange(String start, String end) {
     return '$start to $end';
   }

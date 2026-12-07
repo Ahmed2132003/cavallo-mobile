@@ -2560,6 +2560,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biPeriodNote => 'التواريخ بتوقيت UTC. اليوم الحالي غير مشمول لأنه لم يُحسب بعد.';
 
   @override
+  String biPeriodNoteComplete(String date) {
+    return 'التواريخ بتوقيت UTC. الفترة بتوصل لحد $date.';
+  }
+
+  @override
   String biPeriodRange(String start, String end) {
     return 'من $start إلى $end';
   }
