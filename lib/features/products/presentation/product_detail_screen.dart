@@ -14,6 +14,8 @@ import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/featured_badge.dart';
 import '../../../core/widgets/media_carousel.dart';
 import '../../../routing/route_names.dart';
+import '../../analytics_tracking/data/view_event_tracker.dart';
+import '../../analytics_tracking/presentation/view_tracking_scope.dart';
 import '../../chat/data/conversation_repository.dart';
 import '../../chat/domain/shared_content.dart';
 import '../../chat/presentation/share_to_conversation_sheet.dart';
@@ -124,8 +126,12 @@ class ProductDetailScreen extends ConsumerWidget {
         ],
       ),
       body: switch (productAsync) {
-        AsyncData(value: final Product product) => _ProductView(
-          product: product,
+        // Part AN1: one product view per screen open.
+        AsyncData(value: final Product product) => ViewTrackingScope(
+          key: ValueKey('view-product-${product.id}'),
+          targetType: ViewTargetType.product,
+          targetId: product.id,
+          child: _ProductView(product: product),
         ),
         AsyncData(value: null) => const _NotFoundView(),
         AsyncError(:final error) => _LoadErrorView(error: error, id: id),

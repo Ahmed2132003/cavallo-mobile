@@ -41,6 +41,7 @@ class ReelVideoPlayer extends StatefulWidget {
     this.thumbnailUrl,
     this.muted = false,
     this.onRefreshUrl,
+    this.onPosition,
     this.controllerFactory,
   });
 
@@ -54,6 +55,11 @@ class ReelVideoPlayer extends StatefulWidget {
 
   /// Optional: returns a fresh (not yet expired) video URL, or null.
   final Future<String?> Function()? onRefreshUrl;
+
+  /// Called on every controller tick with the current playback position
+  /// (Part AN1: the reel screen counts the view once this position first
+  /// reaches the minimum watch time).
+  final ValueChanged<Duration>? onPosition;
 
   final ReelControllerFactory? controllerFactory;
 
@@ -216,6 +222,8 @@ class _ReelVideoPlayerState extends State<ReelVideoPlayer>
     if (controller == null || !mounted) return;
 
     final value = controller.value;
+    widget.onPosition?.call(value.position);
+
     final buffering = value.isBuffering;
     final playing = value.isPlaying;
     final failed = value.hasError;
