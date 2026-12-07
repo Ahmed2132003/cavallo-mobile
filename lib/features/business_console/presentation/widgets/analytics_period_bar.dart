@@ -10,8 +10,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n_context.dart';
+import '../../domain/analytics_overview.dart';
 import '../../domain/analytics_period.dart';
 import '../analytics_provider.dart' show analyticsNowProvider;
+import '../providers/analytics_dashboard_providers.dart';
 import '../providers/analytics_period_provider.dart';
 
 class AnalyticsPeriodBar extends ConsumerWidget {
@@ -21,6 +23,24 @@ class AnalyticsPeriodBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final AnalyticsPeriod period = ref.watch(analyticsPeriodProvider);
+    // The window the server actually used. For `period=` presets it ends at
+    // the last day that has a daily rollup, which is what lets today show up
+    // as soon as today's rollup exists. Null while loading or after a
+    // failure: the locally computed range is the fallback.
+    final AnalyticsOverview? overview = ref
+        .watch(analyticsOverviewProvider)
+        .value;
+    final DateTime rangeStart = overview?.period.dateFrom ?? period.from;
+    final DateTime rangeEnd = overview?.period.dateTo ?? period.to;
+    // Never claim anything about "today": the note only says what the
+    // server's own coverage says.
+    final String note = switch (overview?.coverage.viewsComplete) {
+      true => l10n.biPeriodNoteComplete(
+        AnalyticsPeriod.formatDate(rangeEnd),
+      ),
+      false => l10n.biViewsIncomplete,
+      null => '',
+    };
     final AnalyticsPeriodNotifier notifier = ref.read(
       analyticsPeriodProvider.notifier,
     );
@@ -71,20 +91,22 @@ class AnalyticsPeriodBar extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             l10n.biPeriodRange(
-              AnalyticsPeriod.formatDate(period.from),
-              AnalyticsPeriod.formatDate(period.to),
+              AnalyticsPeriod.formatDate(rangeStart),
+              AnalyticsPeriod.formatDate(rangeEnd),
             ),
             key: const ValueKey<String>('bi-period-range'),
             style: Theme.of(context).textTheme.labelMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-          child: Text(
-            l10n.biPeriodNote,
-            style: Theme.of(context).textTheme.bodySmall,
+        if (note.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+            child: Text(
+              note,
+              key: const ValueKey<String>('bi-period-note'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
-        ),
       ],
     );
   }

@@ -2,22 +2,27 @@
 ///
 /// ### Rules (from api_contract_BI02.md)
 /// * Dates are UTC calendar dates, inclusive on both ends.
-/// * The backend accepts `period=` only for 7d/30d/90d, so the app ALWAYS
-///   sends `date_from` + `date_to` (date_from wins on the server). One code
-///   path for every preset, and every section (overview, products, content,
-///   orders-summary) reads exactly the same window.
-/// * `orders-summary` defaults `date_to` to the server's local "today", so an
-///   explicit `date_to` is mandatory; sending it everywhere keeps all
-///   sections aligned.
+/// * The backend accepts `period=` only for 7d/30d/90d. For those three the
+///   app sends `period=` and lets the server end the window at its own
+///   `default_date_to` (the last day that has a daily rollup), so today is
+///   included as soon as today's rollup exists. Every other preset sends
+///   `date_from` + `date_to` (date_from wins on the server).
+/// * `orders-summary` defaults `date_to` to the server's local "today", so it
+///   ALWAYS gets explicit dates (`explicitDateParameters`); otherwise it
+///   would run a day ahead of the views sections.
 /// * Maximum range is 366 days; `from > to` is a 400 on the server, so it is
 ///   rejected here before any request.
 ///
 /// ### Which day is "the last day"
-/// Rolling presets (7/14/30/90) end YESTERDAY (UTC). Today has no rollup yet:
-/// ending on today would make `views_complete` false (conversion and
-/// previous-period would always be null). "This month" runs from the 1st
-/// to yesterday (on the 1st itself it is just that day). "Previous month" is
-/// the whole previous calendar month.
+/// Rolling presets (7/14/30/90) end YESTERDAY (UTC) in the local value. For
+/// last7/last30/last90 that value is only a display fallback: they are sent
+/// as `period=`, so the SERVER picks the end (its last day with a daily
+/// rollup) and today appears once its rollup exists. last14 is not a server
+/// period, so it keeps an explicit window ending yesterday: today has no
+/// rollup yet, and ending on today would make `views_complete` false
+/// (conversion and previous-period would always be null). "This month" runs
+/// from the 1st to yesterday (on the 1st itself it is just that day).
+/// "Previous month" is the whole previous calendar month.
 ///
 /// ### Egypt (UTC+2/+3)
 /// The backend counts days in UTC. Between 00:00 and 02:00/03:00 in Cairo the
@@ -152,8 +157,33 @@ class AnalyticsPeriod {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
-  /// The query parameters every analytics endpoint of the dashboard takes.
-  Map<String, String> get queryParameters => <String, String>{
+  /// The preset as the backend's own `period=` value (`7d`/`30d`/`90d`),
+  /// or null for the presets the backend does not know.
+  String? get serverPeriod => switch (preset) {
+    AnalyticsPreset.last7 => '7d',
+    AnalyticsPreset.last30 => '30d',
+    AnalyticsPreset.last90 => '90d',
+    AnalyticsPreset.last14 ||
+    AnalyticsPreset.thisMonth ||
+    AnalyticsPreset.previousMonth ||
+    AnalyticsPreset.custom => null,
+  };
+
+  /// The query parameters the dashboard's view sections send: `period=`
+  /// when the server knows the preset (it then decides the end day), an
+  /// explicit window otherwise.
+  Map<String, String> get queryParameters {
+    final String? server = serverPeriod;
+    return server == null
+        ? explicitDateParameters
+        : <String, String>{'period': server};
+  }
+
+  /// Always an explicit `date_from` + `date_to` window.
+  ///
+  /// Used by orders-summary: orders are counted live and the server's own
+  /// default end is its local today, so it must keep receiving both dates.
+  Map<String, String> get explicitDateParameters => <String, String>{
     'date_from': formatDate(from),
     'date_to': formatDate(to),
   };

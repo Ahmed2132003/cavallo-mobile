@@ -749,6 +749,7 @@
   "biOrdersTotal": "إجمالي الأوردرات",
   "biOrdersUpdatedAt": "تحديث الأوردرات: {date}",
   "biPeriodNote": "التواريخ بتوقيت UTC. اليوم الحالي غير مشمول لأنه لم يُحسب بعد.",
+  "biPeriodNoteComplete": "التواريخ بتوقيت UTC. الفترة بتوصل لحد {date}.",
   "biPeriodRange": "من {start} إلى {end}",
   "biPresetCustom": "مخصص",
   "biPresetLast14": "14 يوم",

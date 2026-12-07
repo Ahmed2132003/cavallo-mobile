@@ -4517,6 +4517,12 @@ abstract class AppLocalizations {
   /// **'Dates are in UTC. Today is not included because it has no daily rollup yet.'**
   String get biPeriodNote;
 
+  /// The last day the numbers cover, once every day in the range has a rollup.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are in UTC. The range runs through {date}.'**
+  String biPeriodNoteComplete(String date);
+
   /// The selected period: first and last day, already formatted.
   ///
   /// In en, this message translates to:
