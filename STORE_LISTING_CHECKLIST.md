@@ -91,7 +91,7 @@ Built from the Progress file and the code as of 2026-10-04. The owner must confi
 | Identifiers: user id, push token (FCM) | Login and notifications | Yes | App functionality, notifications | Backend, Google Firebase Cloud Messaging |
 | Usage data: first-party engagement events (views, likes, follows) | Backend analytics (traders' dashboard) | Yes | Analytics, app functionality | Backend only |
 | Diagnostics: crash and error reports | Sentry, only in builds given a DSN; `sendDefaultPii = false`, no performance traces | Declare as linked unless verified otherwise | Diagnostics | Sentry |
-| Payment records (amounts, order references) | Backend, Featured subscription bought on the Web Dashboard through Paymob hosted pages; the app and the backend never store card data | Business accounts | Payments | Paymob |
+| Payment records (amounts, order references) | Backend, Featured subscription bought on the Web Dashboard through XPay hosted pages; the app and the backend never store card data | Business accounts | Payments | XPay |
 
 Not collected by the app: GPS or device location, contacts, health data, advertising identifiers, third-party advertising, cross-app tracking. Expected declaration: NO tracking, so no App Tracking Transparency prompt (verify again if any SDK is added). Encryption in transit: HTTPS/TLS through Nginx once deployed (P-106). Deletion and retention: NOT defined yet (see A1 and A4).
 

@@ -83,7 +83,7 @@ from feature code.
 
 See the backend repo's own `CONFIG.md` (`cavallo-app`) for the Django-side
 environment variables (database, Redis, JWT, Sentry, object storage, FCM,
-Paymob) — unrelated to this file, which only covers the Flutter build-time
+XPay) — unrelated to this file, which only covers the Flutter build-time
 config above.
 
 ## Certificate pinning (deferred - P-100)

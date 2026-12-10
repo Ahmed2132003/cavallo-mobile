@@ -1,4 +1,4 @@
-// Policy texts shown by LegalDocumentScreen (Paymob review requirement).
+// Policy texts shown by LegalDocumentScreen (XPay review requirement).
 // Source of truth: the reviewed markdown drafts (Dec 2, 2026). Plain data on
 // purpose: the arb files hold only titles; long legal text lives here, one
 // block list per language. Update both languages together.
