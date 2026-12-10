@@ -480,7 +480,7 @@ void main() {
       expect(dialog, findsOneWidget);
       expect(find.text('View licenses'), findsNothing);
       expect(
-        find.descendant(of: dialog, matching: find.text('قبالو')),
+        find.descendant(of: dialog, matching: find.text('كفالو')),
         findsOneWidget,
       );
       expect(
