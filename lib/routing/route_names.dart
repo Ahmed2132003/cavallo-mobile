@@ -82,7 +82,7 @@ class RouteNames {
   static const String forgotPasswordVerify = 'forgotPasswordVerify';
   static const String forgotPasswordNewPassword = 'forgotPasswordNewPassword';
 
-  /// Policy pages (Paymob review). Open to signed-in and signed-out users.
+  /// Policy pages (XPay review). Open to signed-in and signed-out users.
   static const String legalPrivacy = 'legalPrivacy';
   static const String legalTerms = 'legalTerms';
   static const String legalRefund = 'legalRefund';

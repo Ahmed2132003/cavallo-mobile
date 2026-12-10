@@ -7,7 +7,7 @@ import '../legal_content.dart';
 
 /// Shows one policy page (privacy, terms, refund and cancellation, contact).
 ///
-/// Public: reachable signed in or signed out (Paymob reviews these pages).
+/// Public: reachable signed in or signed out (XPay reviews these pages).
 /// The text follows the app language; the button in the app bar switches the
 /// document language without changing the app language.
 class LegalDocumentScreen extends StatefulWidget {
